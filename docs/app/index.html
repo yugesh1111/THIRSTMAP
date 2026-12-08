@@ -8,20 +8,21 @@
 <meta name="theme-color" content="#0F2A33">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C11 11 7 15.5 7 20a9 9 0 0 0 18 0c0-4.5-4-9-9-17z' fill='%234FB3E8'/%3E%3Cpath d='M11 21c2-1.5 4 1.5 6 0s3-1 4-.5' stroke='%23F07A3A' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
 <style>
 :root{
   --deep:#0F2A33; --deep2:#143640; --deep3:#1B4450; --line:#2E5764; --line2:#3D6B78;
   --silt:#F1E9D6; --mist:#A9C2C3; --fog:#7F9DA1;
   --water:#4FB3E8; --water-d:#2B8FC7; --waste:#F07A3A;
   --ok:#7BD389; --bad:#FF7A72; --warn:#E8C547;
-  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
-  --text:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Archivo",ui-sans-serif,system-ui,sans-serif;   /* wide cut: map lettering */
+  --ui:"Archivo",ui-sans-serif,system-ui,sans-serif;
+  --text:"Source Serif 4",ui-serif,Georgia,serif;            /* reading text: a field report */
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{background:var(--deep)}
-body{margin:0;color:var(--silt);font:16px/1.55 var(--text);font-variant-numeric:tabular-nums;
+body{margin:0;color:var(--silt);font:17px/1.6 var(--text);font-variant-numeric:tabular-nums;
   background:
     radial-gradient(1200px 500px at 85% -10%, rgba(79,179,232,.13), transparent 60%),
     var(--deep);
@@ -33,7 +34,8 @@ body::before{content:"";position:absolute;inset:0 0 auto 0;height:620px;pointer-
 a{color:var(--water);text-underline-offset:3px}
 a:hover{color:var(--silt)}
 :focus-visible{outline:2px solid var(--water);outline-offset:2px;border-radius:6px}
-h1,h2,h3{font-family:var(--display);margin:0;line-height:1.08;text-wrap:balance;font-weight:700}
+h1,h2,h3{font-family:var(--display);font-stretch:118%;margin:0;line-height:1.06;text-wrap:balance;font-weight:750}
+button,input,.btn,.chip,.opt,.nav,.brand,.styles,.key,.stages,.rivermsg,.relief-scale,.seed,.facts,.maphint,.tally,.matrix,.ledger b,.skill,.where,.tag,.sampletag,.hint,small,caption{font-family:var(--ui)}
 p{margin:0}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(18px,env(safe-area-inset-left,0px));position:relative}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -41,9 +43,9 @@ p{margin:0}
 
 /* top bar */
 .bar{display:flex;align-items:center;gap:18px;padding:18px 0}
-.brand{display:flex;align-items:center;gap:10px;color:var(--silt);text-decoration:none;font:700 19px var(--display)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--silt);text-decoration:none;font:800 19px var(--display);font-stretch:112%}
 .brand svg{width:30px;height:30px}
-.brand small{font:500 13px var(--text);color:var(--mist);margin-left:2px}
+.brand small{font:500 13px var(--ui);color:var(--mist);margin-left:2px}
 .nav{margin-left:auto;display:flex;gap:4px 18px;flex-wrap:wrap;font-size:14.5px}
 .nav a{color:var(--mist);text-decoration:none}
 .nav a:hover{color:var(--silt)}
@@ -51,14 +53,14 @@ p{margin:0}
 /* hero */
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,430px);gap:28px 48px;align-items:end;padding:26px 0 24px}
 @media (max-width:960px){.hero{grid-template-columns:1fr}}
-h1{font-size:clamp(38px,5.6vw,68px);font-weight:800;letter-spacing:-.02em;max-width:13ch}
+h1{font-size:clamp(36px,5.2vw,64px);font-weight:850;font-stretch:125%;letter-spacing:-.015em;max-width:14ch}
 .sub{color:var(--mist);font-size:18px;max-width:56ch;margin-top:16px;line-height:1.55}
 .sub strong{color:var(--silt);font-weight:600}
 
 .console{background:linear-gradient(180deg,var(--deep2),#12313A);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
-.console h2{font-size:15px;font-family:var(--text);font-weight:600;color:var(--mist);margin-bottom:10px}
+.console h2{font-size:15px;font-family:var(--ui);font-weight:600;color:var(--mist);margin-bottom:10px}
 .relief{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.relief button{background:transparent;border:1px solid var(--line);border-radius:10px;color:var(--mist);padding:8px 4px 6px;cursor:pointer;display:grid;justify-items:center;gap:2px;font:600 13px var(--text)}
+.relief button{background:transparent;border:1px solid var(--line);border-radius:10px;color:var(--mist);padding:8px 4px 6px;cursor:pointer;display:grid;justify-items:center;gap:2px;font:600 13px var(--ui)}
 .relief svg{width:100%;height:24px;max-width:58px}
 .relief path{stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .relief button:hover{border-color:var(--line2);color:var(--silt)}
@@ -67,10 +69,10 @@ h1{font-size:clamp(38px,5.6vw,68px);font-weight:800;letter-spacing:-.02em;max-wi
 .row{display:flex;gap:10px;align-items:end;margin-top:14px}
 .seed{display:grid;gap:5px;font-size:13px;color:var(--mist)}
 .seed div{display:flex}
-.seed input{width:96px;background:var(--deep);border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px;color:var(--silt);padding:10px;font:500 15px var(--text)}
+.seed input{width:96px;background:var(--deep);border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px;color:var(--silt);padding:10px;font:500 15px var(--ui)}
 .seed button{background:var(--deep);border:1px solid var(--line);border-radius:0 10px 10px 0;color:var(--mist);padding:0 11px;cursor:pointer}
 .seed button:hover{color:var(--silt)}
-.go{flex:1;border:0;border-radius:12px;padding:13px 16px;font:700 16px var(--display);letter-spacing:.01em;cursor:pointer;color:#06222C;background:var(--water);transition:transform .08s ease,background .2s}
+.go{flex:1;border:0;border-radius:12px;padding:13px 16px;font:750 16px var(--ui);font-stretch:110%;cursor:pointer;color:#06222C;background:var(--water);transition:transform .08s ease,background .2s}
 .go:hover{background:#7CC8F0}
 .go:active{transform:scale(.98)}
 .go:disabled{background:var(--deep3);color:var(--fog);cursor:progress}
@@ -98,7 +100,7 @@ h1{font-size:clamp(38px,5.6vw,68px);font-weight:800;letter-spacing:-.02em;max-wi
 @media (max-width:980px){.viewer{position:static}}
 .vbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .styles{display:inline-flex;background:var(--deep2);border:1px solid var(--line);border-radius:12px;padding:3px}
-.styles button{background:transparent;border:0;color:var(--mist);border-radius:9px;padding:7px 13px;font:600 14px var(--text);cursor:pointer}
+.styles button{background:transparent;border:0;color:var(--mist);border-radius:9px;padding:7px 13px;font:600 14px var(--ui);cursor:pointer}
 .styles button[aria-pressed="true"]{background:var(--silt);color:var(--deep)}
 .styles button:disabled{opacity:.4;cursor:not-allowed}
 .key{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mist);cursor:pointer;user-select:none}
@@ -106,7 +108,7 @@ h1{font-size:clamp(38px,5.6vw,68px);font-weight:800;letter-spacing:-.02em;max-wi
 .key input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--mist);transition:transform .2s}
 .key input:checked{background:var(--waste);border-color:var(--waste)}
 .key input:checked::after{transform:translateX(16px);background:#fff}
-.frame{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#081B21;aspect-ratio:1/1.04;display:grid;place-items:center;position:relative}
+.frame{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#081B21;aspect-ratio:800/830;display:grid;place-items:center;position:relative}
 .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;opacity:0;transition:opacity .45s ease,filter .9s ease}
 .frame img.shown{opacity:1}
 .frame.building img.shown{filter:blur(6px) saturate(.4) brightness(.7)}
@@ -124,15 +126,38 @@ h1{font-size:clamp(38px,5.6vw,68px);font-weight:800;letter-spacing:-.02em;max-wi
 .marks .halo{fill:none;stroke:rgba(8,27,33,.7);stroke-width:7;animation:ringin .5s ease both}
 .maphint{font-size:13.5px;color:var(--fog);margin-top:8px;min-height:20px}
 .qanim{animation:qin .32s ease both}
-@keyframes qin{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes qin{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
 .reveal-up{animation:up .5s ease both}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.frame img,.marks .ring,.qanim,.reveal-up,.frame.fresh img.shown{animation:none !important;transition:none !important}}
-.placeholder{color:var(--fog);text-align:center;padding:30px;font-size:15px}
-.placeholder svg{width:120px;height:120px;margin-bottom:8px}
+/* opening sequence: one orchestrated moment */
+.hero h1,.hero .sub,.console,.river{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.hero .sub{animation-delay:.12s} .console{animation-delay:.22s} .river{animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.river .bed{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.6s .45s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#stage{transition:opacity .25s} #stage.swap{opacity:0}
+.verdict{animation:open .35s ease both}
+@keyframes open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.opt,.chip,.btn,.styles button{transition:background .18s,border-color .18s,color .18s,transform .1s}
+.opt:active,.chip:active,.btn:active{transform:scale(.96)}
+.band{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.band.seen{opacity:1;transform:none}
+/* reduced motion: keep the fades, drop the movement */
+@media (prefers-reduced-motion:reduce){
+  .hero h1,.hero .sub,.console,.river,.qanim,.reveal-up,.verdict,.marks .ring,.marks .halo{animation-name:fade !important}
+  .frame.fresh img.shown{animation:fade .6s ease both !important}
+  .band{transform:none}
+  .river .bed{animation:none;stroke-dashoffset:0}
+}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.placeholder{position:absolute;inset:0}
+.placeholder .sample{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;filter:saturate(.55) brightness(.62);opacity:1}
+.sampletag{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:10px;align-items:center;padding:10px 13px;border-radius:12px;background:rgba(8,27,33,.86);font-size:14.5px;color:var(--silt)}
+.spinner{width:18px;height:18px;flex:none;border-radius:50%;border:2.5px solid var(--line2);border-top-color:var(--water);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .drop{animation:fall 1.6s ease-in infinite}
 @keyframes fall{0%{transform:translateY(-14px);opacity:0}25%{opacity:1}100%{transform:translateY(26px);opacity:0}}
-@media (prefers-reduced-motion:reduce){.drop{animation:none}.river .flow{transition:none}}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:2.5s}.river .flow{transition:none}}
 .facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;font-size:14px;color:var(--mist)}
 .facts b{color:var(--silt);font-weight:600}
 
@@ -140,28 +165,28 @@ h1{font-size:clamp(38px,5.6vw,68px);font-weight:800;letter-spacing:-.02em;max-wi
 .qpanel{background:var(--deep2);border:1px solid var(--line);border-radius:18px;padding:20px}
 .qpanel h2{font-size:26px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 16px}
-.chip{min-width:44px;height:34px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--mist);font:600 13.5px var(--text);cursor:pointer;padding:0 8px}
+.chip{min-width:44px;height:34px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--mist);font:600 13.5px var(--ui);cursor:pointer;padding:0 8px}
 .chip.answered{border-color:var(--water);color:var(--water)}
 .chip.right{background:rgba(123,211,137,.16);border-color:var(--ok);color:var(--ok)}
 .chip.wrong{background:rgba(255,122,114,.14);border-color:var(--bad);color:var(--bad)}
 .chip[aria-current="true"]{outline:2px solid var(--silt);outline-offset:1px}
 .skill{font-size:14px;color:var(--waste);font-weight:600}
-.qtext{font:600 21px/1.35 var(--display);margin:6px 0 16px;letter-spacing:-.005em}
+.qtext{font:600 21px/1.4 var(--text);margin:6px 0 16px}
 .where{font-size:13.5px;color:var(--fog);margin-bottom:12px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
-.opt{min-width:56px;padding:10px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--deep);color:var(--silt);font:600 16px var(--text);cursor:pointer;transition:background .12s,border-color .12s}
+.opt{min-width:56px;padding:10px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--deep);color:var(--silt);font:600 16px var(--ui);cursor:pointer;transition:background .12s,border-color .12s}
 .opt:hover{border-color:var(--water)}
 .opt[aria-pressed="true"]{background:var(--water);border-color:var(--water);color:#06222C}
 .opt.none{font-weight:500;font-size:14.5px}
 .opt.gold{box-shadow:inset 0 0 0 2px var(--ok)}
-.num{width:170px;padding:11px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--deep);color:var(--silt);font:600 17px var(--text)}
+.num{width:170px;padding:11px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--deep);color:var(--silt);font:600 17px var(--ui)}
 .numunit{color:var(--mist);margin-left:8px}
 .verdict{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:15px;line-height:1.5}
 .verdict.ok{background:rgba(123,211,137,.12);border-left:4px solid var(--ok)}
 .verdict.bad{background:rgba(255,122,114,.1);border-left:4px solid var(--bad)}
 .verdict b{font-weight:600}
 .qnav{display:flex;gap:10px;align-items:center;margin-top:20px;flex-wrap:wrap}
-.btn{background:transparent;border:1px solid var(--line2);color:var(--silt);border-radius:11px;padding:10px 15px;font:600 14.5px var(--text);cursor:pointer}
+.btn{background:transparent;border:1px solid var(--line2);color:var(--silt);border-radius:11px;padding:10px 15px;font:600 14.5px var(--ui);cursor:pointer}
 .btn:hover{border-color:var(--water);color:var(--water)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn.solid{background:var(--waste);border-color:var(--waste);color:#2A0F02}
@@ -169,7 +194,7 @@ h1{font-size:clamp(38px,5.6vw,68px);font-weight:800;letter-spacing:-.02em;max-wi
 .qnav .spacer{flex:1}
 .ask{margin-top:16px;font-size:14px;color:var(--mist)}
 .ask summary{cursor:pointer;color:var(--water)}
-.ask pre{white-space:pre-wrap;font:13px/1.5 var(--text);background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;color:var(--silt)}
+.ask pre{white-space:pre-wrap;font:13px/1.5 var(--ui);background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;color:var(--silt)}
 
 /* score vs AI */
 .scoreboard{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
@@ -198,7 +223,7 @@ h1{font-size:clamp(38px,5.6vw,68px);font-weight:800;letter-spacing:-.02em;max-wi
 .compare input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
 .compare.waiting img{filter:grayscale(.7) brightness(.45)}
 .compare .wait{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--silt);font:600 18px var(--display);padding:20px}
-.compare .wait small{display:block;font:400 14px var(--text);color:var(--mist);margin-top:6px}
+.compare .wait small{display:block;font:400 14px var(--ui);color:var(--mist);margin-top:6px}
 .change{margin-top:18px;font-size:16px}
 .change b{color:var(--waste);font-weight:600}
 .flips{display:grid;gap:8px;margin-top:14px}
@@ -208,7 +233,7 @@ h1{font-size:clamp(38px,5.6vw,68px);font-weight:800;letter-spacing:-.02em;max-wi
 .flip .now{color:var(--silt);font-weight:700}
 .tally{display:flex;gap:26px;margin-top:20px;flex-wrap:wrap}
 .tally div{font-size:14px;color:var(--mist)}
-.tally b{display:block;font:800 44px/1 var(--display);color:var(--silt);margin-bottom:4px}
+.tally b{display:block;font:850 44px/1 var(--display);font-stretch:125%;color:var(--silt);margin-bottom:4px}
 .tally .o b{color:var(--warn)}
 .trust{display:grid;gap:18px}
 .general{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
@@ -224,6 +249,13 @@ h1{font-size:clamp(38px,5.6vw,68px);font-weight:800;letter-spacing:-.02em;max-wi
 .matrix td{width:84px}
 .matrix td .ic{margin:0 auto}
 .matrix thead th:not(:first-child){text-align:center}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.ledger{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 30px}
+@media (max-width:620px){.ledger{grid-template-columns:1fr}}
+.ledger li{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:baseline;padding:14px 0;border-bottom:1px solid rgba(46,87,100,.7)}
+.ledger b{font:850 30px/1 var(--display);font-stretch:125%;color:var(--silt);letter-spacing:-.01em;text-align:right}
+.ledger span{color:var(--mist);font-size:14.5px;line-height:1.45}
+.ledger a{white-space:nowrap}
 .dropped{color:var(--mist);font-size:14px;margin-top:12px}
 .dl{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .err{margin-top:16px;padding:14px;border-radius:12px;background:rgba(255,122,114,.1);border:1px solid var(--bad);white-space:pre-wrap;font-size:13px}
@@ -275,8 +307,8 @@ footer .wrap{display:flex;gap:10px 30px;flex-wrap:wrap;justify-content:space-bet
       </div>
       <div class="frame" id="frame">
         <div class="placeholder" id="placeholder">
-          <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M10 100 C30 60 45 75 60 50 S90 30 110 70" stroke="#3D6B78" stroke-width="3" fill="none"/><path d="M10 110 C35 80 50 90 65 68 S95 55 110 85" stroke="#2E5764" stroke-width="3" fill="none"/><g class="drop"><path d="M60 14c-4 6-7 9.5-7 13a7 7 0 0 0 14 0c0-3.5-3-7-7-13z" fill="#4FB3E8"/></g></svg>
-          <p>Your landscape appears here.</p>
+          <img src="../img/level3_seed31894_satellite.jpg" alt="A difficulty-3 scene from the published ThirstMap dataset" class="sample">
+          <div class="sampletag"><span class="spinner" aria-hidden="true"></span><span>A scene from the published dataset. Yours is being built…</span></div>
         </div>
         <img id="imgA" alt=""><img id="imgB" alt="" aria-hidden="true">
         <svg class="marks" id="marks" aria-hidden="true"></svg>
@@ -343,6 +375,27 @@ footer .wrap{display:flex;gap:10px 30px;flex-wrap:wrap;justify-content:space-bet
           <tbody id="matrix"></tbody></table>
       </div>
     </div>
+    <div class="band ledger-band">
+      <div>
+        <h2>Everything behind this page</h2>
+        <p class="lead">This app is one window onto a larger build: a dataset, an evaluation of seven models, and the checks that make its answers trustworthy. Every number here links to the evidence.</p>
+        <div class="dl">
+          <a class="btn solid" href="https://youtu.be/2kxL3UleHCs">Watch the 4½-minute film</a>
+          <a class="btn" href="../leaderboard/">Score your own model</a>
+          <a class="btn" href="https://github.com/yugesh1111/THIRSTMAP">Code and dataset</a>
+        </div>
+      </div>
+      <ol class="ledger">
+        <li><b>5,761</b><span>validated tasks in the published dataset, across 10 reasoning skills, 3 image styles and 5 difficulty levels. <a href="https://github.com/yugesh1111/THIRSTMAP/releases/tag/dataset-v1.0">Download the dataset</a></span></li>
+        <li><b>1,119</b><span>of them on real terrain from four Indian data-centre cities (Copernicus elevation, ESA land cover). <a href="https://github.com/yugesh1111/THIRSTMAP/blob/main/docs/REALISM.md">Realism check</a></span></li>
+        <li><b>740</b><span>before-and-after twin pairs. The best model got both halves right in 6 of the 19 it was tested on. <a href="../">Results</a></span></li>
+        <li><b>7</b><span>models tested, from Gemini 3.5 Flash (77%, chance 14%) to four open models that scored at chance. <a href="https://github.com/yugesh1111/THIRSTMAP/blob/main/LEADERBOARD.md">Leaderboard</a></span></li>
+        <li><b>37,516</b><span>model replies scored by two independent scorers, in Python and in the browser, which agree on every one. <a href="https://github.com/yugesh1111/THIRSTMAP/blob/main/docs/VERIFICATION.md">Verification</a></span></li>
+        <li><b>431</b><span>unfair tasks found by auditing our own dataset, excluded from every score and published. <a href="https://github.com/yugesh1111/THIRSTMAP/blob/main/docs/AUDIT.md">Self-audit</a></span></li>
+        <li><b>1,398</b><span>audited images regenerated byte for byte from their seeds, out of 1,398. <a href="https://github.com/yugesh1111/THIRSTMAP/blob/main/docs/VALIDATION_REPORT.md">Validation report</a></span></li>
+        <li><b>102</b><span>automated tests on every change, one command to rebuild everything, and a <a href="https://colab.research.google.com/github/yugesh1111/THIRSTMAP/blob/main/ThirstMap_quickstart.ipynb">Colab notebook</a> that runs it with no API key.</span></li>
+      </ol>
+    </div>
   </section>
 </div>
 <footer><div class="wrap"><span>ThirstMap, Innodata AI Hackathon 2026, Track 2. Runs the unchanged <a href="https://github.com/yugesh1111/THIRSTMAP/tree/main/thirstmap"><code>thirstmap</code> package</a> through <a href="https://pyodide.org">Pyodide</a>; nothing is sent to a server.</span><span><a href="https://youtu.be/2kxL3UleHCs">Watch the film</a></span></div></footer>
@@ -369,10 +422,11 @@ function river(stage) { // 0..4
   document.querySelectorAll("#stages span").forEach((s, i) => s.classList.toggle("on", i <= stage && stage >= 0));
 }
 const STAGE = { make: 0, answer: 1, render: 2, validate: 3 };
+function stageText(txt, html) { const el = $("#stage"); el.classList.add("swap"); setTimeout(() => { if (html) el.innerHTML = txt; else el.textContent = txt; el.classList.remove("swap"); }, 160); }
 function onProgress(stage, detail) {
-  if (stage === "boot") { $("#stage").textContent = detail.charAt(0).toUpperCase() + detail.slice(1) + "…"; return; }
+  if (stage === "boot") { stageText(detail.charAt(0).toUpperCase() + detail.slice(1) + "…"); return; }
   if (stage === "ready" || stage === "done") return;
-  if (stage in STAGE) { river(STAGE[stage]); $("#stage").textContent = detail.charAt(0).toUpperCase() + detail.slice(1) + "…"; }
+  if (stage in STAGE) { river(STAGE[stage]); stageText(detail.charAt(0).toUpperCase() + detail.slice(1) + "…"); }
 }
 
 // difficulty as terrain profiles
@@ -406,7 +460,7 @@ async function generate() {
   if (r.error) return fail(r);
   river(4);
   const retried = r.attempts - 1;
-  $("#stage").innerHTML = `<b>Landscape ${r.seed}</b> built and checked${retried ? `; ${retried} earlier ${retried > 1 ? "attempts" : "attempt"} failed a check and ${retried > 1 ? "were" : "was"} thrown away` : ""}.`;
+  stageText(`<b>Landscape ${r.seed}</b> built and checked${retried ? `; ${retried} earlier ${retried > 1 ? "attempts" : "attempt"} failed a check and ${retried > 1 ? "were" : "was"} thrown away` : ""}.`, true);
   $("#timing").textContent = `${((performance.now() - t) / 1000).toFixed(1)} s in your browser`;
   data = r; answers = {}; scored = null; cur = 0; animQ = true; reveal = false; $("#keytoggle").checked = false;
   show(); rnd();
@@ -619,6 +673,15 @@ function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 function download(name, href) { const a = document.createElement("a"); a.href = href; a.download = name; a.click(); }
 $("#dl").onclick = () => data && download(`thirstmap_${data.scene_id}_answer_key.json`, URL.createObjectURL(new Blob([JSON.stringify(data.answer_key, null, 2)], { type: "application/json" })));
 $("#dlimg").onclick = () => data && download(`thirstmap_${data.scene_id}_${style}${reveal ? "_answer_key" : ""}.png`, data.images[style + (reveal ? "_reveal" : "")]);
+// sections appear as you reach them; ledger numbers count up once
+const io = new IntersectionObserver((es) => es.forEach((e) => {
+  if (!e.isIntersecting) return; e.target.classList.add("seen"); io.unobserve(e.target);
+  e.target.querySelectorAll(".ledger b").forEach((b, i) => {
+    const end = +b.textContent.replace(/,/g, ""); if (!end || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t0 = performance.now() + i * 70; const f = (now) => { const k = Math.max(0, Math.min(1, (now - t0) / 1100)); b.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))).toLocaleString("en-US"); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
+  });
+}), { threshold: 0.12 });
+document.querySelectorAll(".band").forEach((b) => io.observe(b));
 </script>
 </body>
 </html>
