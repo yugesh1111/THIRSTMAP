@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ThirstMap Live: build a watershed, follow the water</title>
+<title>Build a new task · ThirstMap</title>
 <meta name="description" content="ThirstMap's own code, running in your browser: it builds a landscape nobody has seen, follows every drop of water, and asks you where the wastewater goes.">
 <meta name="theme-color" content="#0F2A33">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C11 11 7 15.5 7 20a9 9 0 0 0 18 0c0-4.5-4-9-9-17z' fill='%234FB3E8'/%3E%3Cpath d='M11 21c2-1.5 4 1.5 6 0s3-1 4-.5' stroke='%23F07A3A' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -27,10 +27,7 @@ body{margin:0;color:var(--silt);font:17px/1.6 var(--text);font-variant-numeric:t
     radial-gradient(1200px 500px at 85% -10%, rgba(79,179,232,.13), transparent 60%),
     var(--deep);
   min-height:100vh}
-/* faint contour lines behind the top of the page */
-body::before{content:"";position:absolute;inset:0 0 auto 0;height:620px;pointer-events:none;opacity:.22;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='620' viewBox='0 0 1400 620' fill='none' stroke='%234FB3E8' stroke-width='1'%3E%3Cpath d='M-20 520C180 470 260 380 420 400s260 120 420 60 200-210 380-200 220 70 220 70'/%3E%3Cpath d='M-20 470C170 425 250 330 410 352s270 112 430 50 195-205 370-195 230 60 230 60'/%3E%3Cpath d='M-20 420C160 380 240 280 400 304s280 104 440 40 190-200 360-190 240 50 240 50'/%3E%3Cpath d='M-20 370C150 335 230 230 390 256s290 96 450 30 185-195 350-185 250 40 250 40'/%3E%3Cpath d='M-20 320C140 290 220 180 380 208s300 88 460 20 180-190 340-180 260 30 260 30'/%3E%3Cpath d='M-20 270C130 245 210 130 370 160s310 80 470 10 175-185 330-175 270 20 270 20'/%3E%3Cpath d='M-20 220C120 200 200 80 360 112s320 72 480 0 170-180 320-170 280 10 280 10'/%3E%3C/svg%3E") top center/1400px 620px no-repeat;
-  -webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent)}
+
 a{color:var(--water);text-underline-offset:3px}
 a:hover{color:var(--silt)}
 :focus-visible{outline:2px solid var(--water);outline-offset:2px;border-radius:6px}
@@ -265,10 +262,6 @@ footer .wrap{display:flex;gap:10px 30px;flex-wrap:wrap;justify-content:space-bet
 </head>
 <body>
 <div class="wrap">
-  <div class="bar">
-    <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C11 11 7 15.5 7 20a9 9 0 0 0 18 0c0-4.5-4-9-9-17z" fill="#4FB3E8"/><path d="M11 21c2-1.5 4 1.5 6 0s3-1 4-.5" stroke="#F07A3A" stroke-width="2" fill="none" stroke-linecap="round"/></svg>ThirstMap <small>Live</small></a>
-    <nav class="nav" aria-label="ThirstMap"><a href="../">Results</a><a href="../leaderboard/">Leaderboard</a><a href="../film.html">Film</a><a href="../human/">Human test</a><a href="https://github.com/yugesh1111/THIRSTMAP">Code and dataset</a></nav>
-  </div>
 
   <section class="hero">
     <div>
@@ -386,7 +379,7 @@ footer .wrap{display:flex;gap:10px 30px;flex-wrap:wrap;justify-content:space-bet
         </div>
       </div>
       <ol class="ledger">
-        <li><b>5,761</b><span>validated tasks in the published dataset, across 10 reasoning skills, 3 image styles and 5 difficulty levels. <a href="https://github.com/yugesh1111/THIRSTMAP/releases/tag/dataset-v1.0">Download the dataset</a></span></li>
+        <li><b>5,330</b><span>verified tasks in the published dataset (5,761 built, 431 excluded by our own audit), across 10 reasoning skills, 3 image styles and 5 difficulty levels. <a href="https://github.com/yugesh1111/THIRSTMAP/releases/tag/dataset-v1.0">Download the dataset</a></span></li>
         <li><b>1,119</b><span>of them on real terrain from four Indian data-centre cities (Copernicus elevation, ESA land cover). <a href="https://github.com/yugesh1111/THIRSTMAP/blob/main/docs/REALISM.md">Realism check</a></span></li>
         <li><b>740</b><span>before-and-after twin pairs. The best model got both halves right in 6 of the 19 it was tested on. <a href="../">Results</a></span></li>
         <li><b>7</b><span>models tested, from Gemini 3.5 Flash (77%, chance 14%) to four open models that scored at chance. <a href="https://github.com/yugesh1111/THIRSTMAP/blob/main/LEADERBOARD.md">Leaderboard</a></span></li>
@@ -398,7 +391,7 @@ footer .wrap{display:flex;gap:10px 30px;flex-wrap:wrap;justify-content:space-bet
     </div>
   </section>
 </div>
-<footer><div class="wrap"><span>ThirstMap, Innodata AI Hackathon 2026, Track 2. Runs the unchanged <a href="https://github.com/yugesh1111/THIRSTMAP/tree/main/thirstmap"><code>thirstmap</code> package</a> through <a href="https://pyodide.org">Pyodide</a>; nothing is sent to a server.</span><span><a href="https://youtu.be/2kxL3UleHCs">Watch the film</a></span></div></footer>
+<footer><div class="wrap"><span>ThirstMap, Innodata AI Hackathon 2026, Track 2. This page runs the unchanged <a href="https://github.com/yugesh1111/THIRSTMAP/tree/main/thirstmap"><code>thirstmap</code> package</a> through <a href="https://pyodide.org">Pyodide</a>; nothing is sent to a server.</span><span><a href="https://youtu.be/2kxL3UleHCs">Watch the film</a></span></div></footer>
 
 <script>
 const $ = (s) => document.querySelector(s);

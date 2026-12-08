@@ -1,0 +1,103 @@
+"""Give every page of the published site one look and one navigation.
+
+Usage: python3 docs/site/unify.py SITE
+Run by .github/workflows/demo-pages.yml after the pages are copied into SITE. It
+  - copies theme.css and site.js into SITE/_site/ and the walkthrough GIFs into SITE/gifs/;
+  - links the theme, fonts and site script into every page (home, build a task, beyond answers,
+    leaderboard, human test, film), so each keeps its content but shares the header and the look;
+  - adds the hero buttons and the step-by-step GIF walkthrough to the home page.
+The generators (build_demo.py, build_leaderboard.py, human_eval.py, beyond_answers.py) are untouched.
+"""
+import html
+import shutil
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900'
+         '&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">')
+
+# The README's step-by-step walkthrough, one GIF per step (docs/gifs/walkthrough/).
+STEPS = [
+    ("0_run_all_quick.gif", "Run everything with one command",
+     "<code>./run_all.sh --quick</code> runs the tests, builds a small dataset, scores the baselines, runs the eye exam, "
+     "writes the validation report, rebuilds scenes from their seeds and makes these pages: 82 seconds on a laptop, no API key.",
+     "https://github.com/yugesh1111/THIRSTMAP#quick-start", "Quick start"),
+    ("1_how_a_task_is_made.gif", "Build a task",
+     "The code raises the terrain, simulates where every drop of water flows, then places a data centre, its outfall, villages "
+     "and traps. Because the code built the scene, it already knows the answer.", "app/", "Build one now"),
+    ("2_variation.gif", "Vary it",
+     "Every scene is drawn three ways (satellite, topographic map, thermal), at five difficulty levels, and on real terrain "
+     "for four Indian data-centre cities.", "", ""),
+    ("3_validation.gif", "Check every answer independently",
+     "A second hydrology library recomputes the flow, and the answer path must be visible in the image's own pixels. "
+     "A question that fails any check is dropped, never edited.",
+     "https://github.com/yugesh1111/THIRSTMAP/blob/main/docs/VALIDATION_REPORT.md", "Validation report"),
+    ("4_results.gif", "Test the models",
+     "The open models score at chance. Gemini 3.5 Flash gets 77%. Hide the image and Gemini 3.1 Flash-Lite drops from 48% "
+     "to 15%: the questions need the picture.", "#results", "See the results"),
+    ("5_twins.gif", "Catch answers given from habit",
+     "Each scene has a twin with one small change, so the right answer has to change too. Gemini answered the original right, "
+     "then gave the same answer on the twin. Across 19 pairs the best model got both halves right only 6 times.", "", ""),
+    ("6_score_your_model.gif", "Score your own model",
+     "Download the question pack, run any model, and drop its replies on the leaderboard. Your browser scores them with the "
+     "same rules and builds the same report card. The file never leaves your computer.", "leaderboard/", "Open the leaderboard"),
+    ("7_human_test.gif", "Take the test yourself",
+     "The human test asks the same 32 questions the models answered, including every before-and-after pair.",
+     "human/", "Take the human test"),
+    ("8_beyond_right_answers.gif", "Look past the right answer",
+     "Models draw the water's route, scored cell by cell: 8 replies followed the water but named the wrong villages. "
+     "Under a cloud that hides the deciding stretch, models made up an answer 34 times out of 42.",
+     "beyond.html", "Beyond right answers"),
+]
+
+
+def walkthrough():
+    items = "".join(
+        f'<li><button type="button" role="tab" data-gif="{g}" data-alt="{html.escape(t)}: screen recording" '
+        f'data-text="{html.escape(x)}" data-link="{l}" data-linktext="{html.escape(lt)}">'
+        f'<span class="n">{i}</span><span class="t">{html.escape(t)}</span></button></li>'
+        for i, (g, t, x, l, lt) in enumerate(STEPS))
+    return f'''<section class="tm-walk" id="walkthrough"><div class="wrap">
+<h2>How it works, step by step</h2>
+<p class="intro">Nine short recordings of the real thing: a timed run of the pipeline, the live pages and the dataset's own images. Pick a step.</p>
+<div class="grid"><ol class="tm-steps" role="tablist" aria-label="Steps">{items}</ol>
+<div class="tm-stage"><div class="tm-gif"><img alt="" src=""></div><div class="tm-cap" aria-live="polite"></div>
+<div class="tm-pn"><button type="button" data-prev>Previous step</button><button type="button" data-next>Next step</button></div></div></div>
+</div></section>'''
+
+
+HERO_CTA = ('<div class="tm-cta"><a class="tm-btn primary" href="app/">Build a brand-new task</a>'
+            '<button class="tm-btn waste" type="button" data-film>▶ Watch the film</button>'
+            '<a class="tm-btn" href="leaderboard/">Score your own model</a></div>')
+
+
+def main(site):
+    site = Path(site)
+    (site / "_site").mkdir(exist_ok=True)
+    for f in ("theme.css", "site.js"):
+        shutil.copy(HERE / f, site / "_site" / f)
+    shutil.copytree(ROOT / "docs/gifs/walkthrough", site / "gifs", dirs_exist_ok=True)
+
+    pages = [p for p in site.rglob("*.html") if "_site" not in p.parts]
+    for page in pages:
+        t = page.read_text(encoding="utf-8")
+        if "_site/theme.css" in t:
+            continue
+        up = "../" * (len(page.relative_to(site).parts) - 1)
+        t = t.replace("<html", '<html data-theme="dark"', 1) if 'data-theme=' not in t.split(">", 2)[1] else t
+        t = t.replace("</head>", f'{FONTS}<link rel="stylesheet" href="{up}_site/theme.css">'
+                                 f'<script src="{up}_site/site.js" defer></script></head>', 1)
+        if page.relative_to(site).as_posix() == "index.html":
+            facts_end = t.index("</ul>", t.index('<ul class="facts">')) + len("</ul>")
+            t = t[:facts_end] + HERO_CTA + t[facts_end:]
+            hero_end = t.index("</header>", t.index('<header class="hero"')) + len("</header>")
+            t = t[:hero_end] + walkthrough() + t[hero_end:]
+        page.write_text(t, encoding="utf-8")
+        print("themed", page.relative_to(site))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "site")
