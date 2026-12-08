@@ -58,7 +58,10 @@
     crumb.innerHTML = `<a class="home" href="${ROOT}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Back to home</a><span aria-hidden="true">/</span><span class="here">${name}</span>`;
     hdr.after(crumb);
   }
-  hdr.querySelector('[aria-current="page"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+  // on a narrow screen the bar scrolls sideways: bring the current page into view without moving the page
+  const navEl = hdr.querySelector(".tm-nav"), curA = hdr.querySelector('.tm-nav [aria-current="page"]');
+  if (curA && navEl.scrollWidth > navEl.clientWidth + 4) navEl.scrollLeft = Math.max(0, curA.offsetLeft - navEl.clientWidth / 2 + curA.offsetWidth / 2);
+  { const seg = location.pathname.split("/").filter(Boolean); const last = seg.pop() || ""; document.documentElement.dataset.page = last.endsWith(".html") ? (last === "index.html" ? seg.pop() || "home" : last.slice(0, -5)) : last || "home"; }
 
   // ---- film pop-up ----
   const modal = document.createElement("div");

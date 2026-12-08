@@ -52,7 +52,7 @@ header.oldhead,nav.top,.wrap > .nav,main > nav:first-child,body > .wrap > .links
 .tm-brand svg{width:28px;height:28px}
 .tm-nav{display:flex;align-items:center;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 .tm-nav::-webkit-scrollbar{display:none}
-.tm-nav a,.tm-nav button{white-space:nowrap;color:#B5B9BD;text-decoration:none;font:600 14px "IBM Plex Sans",sans-serif;padding:8px 11px;border-radius:9px;background:none;border:0;cursor:pointer;transition:color .15s,background .15s}
+.tm-nav a,.tm-nav button{white-space:nowrap;color:#B5B9BD;text-decoration:none;font:500 14px "IBM Plex Sans",sans-serif;padding:8px 9px;border-radius:9px;background:none;border:0;cursor:pointer;transition:color .15s,background .15s}
 .tm-nav a:hover,.tm-nav button:hover{color:#EDEDEA;background:#26292D}
 .tm-nav a[aria-current="page"]{color:#EDEDEA;background:#26292D}
 .tm-nav .film{color:#17181A;background:#EDEDEA;margin-left:6px}
@@ -113,7 +113,7 @@ header.oldhead,nav.top,.wrap > .nav,main > nav:first-child,body > .wrap > .links
 .tm-pn button:disabled{opacity:.4;cursor:not-allowed}
 .tm-fade{animation:tmfade .45s ease both}
 @keyframes tmfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.tm-rise{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.tm-rise{transform:translateY(14px);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .tm-rise.seen{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.tm-rise{transform:none}.tm-fade{animation-name:tmfadeo}.tm-modal .tm-box{transition:none}}
 @keyframes tmfadeo{from{opacity:0}to{opacity:1}}
@@ -161,3 +161,6 @@ section[id],[id="walkthrough"],[id="build"]{scroll-margin-top:72px}
 .hero-film button:hover img{transform:scale(1.02);opacity:.9}
 .hero-film .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:#EDEDEA;color:#17181A;font-size:26px;padding-left:5px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .hero-film figcaption{margin-top:10px;color:#B5B9BD;font-size:14.5px}
+/* long-read pages: comfortable reading size and line length */
+html[data-page="beyond"] main li,html[data-page="beyond"] main p,html[data-page="human"] body > p,html[data-page="human"] .wrap > p{font-size:16.5px !important;line-height:1.65 !important;max-width:78ch}
+html[data-page="beyond"] main li{margin-bottom:10px}
