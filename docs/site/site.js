@@ -38,18 +38,18 @@
   // ---- film pop-up ----
   const modal = document.createElement("div");
   modal.className = "tm-modal"; modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true"); modal.setAttribute("aria-label", "ThirstMap film");
-  modal.innerHTML = `<div class="box"><div class="player"></div><div class="bar"><span><b>ThirstMap: can AI trace water through the landscape?</b> 4 min 36 s, narrated and subtitled</span><span class="acts"><a href="https://youtu.be/${YT}" target="_blank" rel="noopener">Open on YouTube</a><button type="button" data-close>Close</button></span></div></div>`;
+  modal.innerHTML = `<div class="tm-box"><div class="tm-player"></div><div class="tm-mbar"><span><b>ThirstMap: can AI trace water through the landscape?</b> 4 min 36 s, narrated and subtitled</span><span class="tm-acts"><a href="https://youtu.be/${YT}" target="_blank" rel="noopener">Open on YouTube</a><button type="button" data-close>Close</button></span></div></div>`;
   document.body.append(modal);
   let lastFocus = null;
   const open = () => {
     lastFocus = document.activeElement;
-    modal.querySelector(".player").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${YT}?autoplay=1&rel=0&modestbranding=1" title="ThirstMap film" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    modal.querySelector(".tm-player").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${YT}?autoplay=1&rel=0&modestbranding=1" title="ThirstMap film" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     modal.classList.add("open"); document.documentElement.style.overflow = "hidden";
     modal.querySelector("[data-close]").focus();
   };
   const close = () => {
     modal.classList.remove("open"); document.documentElement.style.overflow = "";
-    setTimeout(() => { modal.querySelector(".player").innerHTML = ""; }, 250);
+    setTimeout(() => { modal.querySelector(".tm-player").innerHTML = ""; }, 250);
     lastFocus?.focus?.();
   };
   modal.addEventListener("click", (e) => { if (e.target === modal || e.target.closest("[data-close]")) close(); });
