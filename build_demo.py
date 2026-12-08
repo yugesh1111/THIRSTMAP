@@ -694,7 +694,8 @@ __HERO__
 <p class="lede">India's data centres use billions of litres of water. ThirstMap generates terrain images, simulates where
 the water flows, and asks AI models where a data centre's wastewater goes. Because the code builds the landscape, it
 already knows every answer.</p>
-<p class="links"><a href="https://yugesh1111.github.io/THIRSTMAP/film.html">Watch the film (4½ min, narrated)</a>
+<p class="links"><a href="https://yugesh1111.github.io/THIRSTMAP/app/"><b>▶ ThirstMap Live: generate a brand-new task in your browser</b></a>
+<a href="https://yugesh1111.github.io/THIRSTMAP/film.html">Watch the film (4½ min, narrated)</a>
 <a href="https://yugesh1111.github.io/THIRSTMAP/film.html">one-minute film</a>
 <a href="https://github.com/yugesh1111/THIRSTMAP">Code, dataset and full results</a>
 <a href="https://yugesh1111.github.io/THIRSTMAP/leaderboard/">Leaderboard: score your own model</a>

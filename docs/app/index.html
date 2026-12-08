@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThirstMap Live: generate a new water-reasoning task</title>
+<meta name="description" content="The real ThirstMap pipeline running in your browser: build a landscape nobody has seen, simulate its water, render it, validate it, answer it and get scored.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f3f6f7; --surface:#fff; --ink:#0f1417; --ink2:#4b5860; --line:#d9e1e5;
+  --water:#2a78d6; --water-ink:#fff; --waste:#d95926; --ok:#0b7a0b; --bad:#c13a3a; --chip:#eaf0f3; --warn:#9a6700;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --text:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0e1316; --surface:#161c20; --ink:#eef2f4; --ink2:#a7b3ba; --line:#2a343a;
+  --water:#3987e5; --waste:#e2703f; --ok:#34b334; --bad:#e66767; --chip:#1f272c; --warn:#d29922; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--text)}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(28px,4.4vw,42px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:16px;font-weight:600}
+p{margin:0}
+a{color:var(--water);text-underline-offset:3px}
+code{font-family:var(--mono);font-size:.88em}
+.muted{color:var(--ink2)}
+.eyebrow{font:600 12px/1 var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--water)}
+header{padding:30px 0 10px}
+header .wrap{display:grid;gap:12px}
+.lede{color:var(--ink2);max-width:74ch;font-size:16px}
+.links{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.steps span{background:var(--chip);border-radius:999px;padding:4px 11px;font-size:13px;color:var(--ink2)}
+.steps b{color:var(--ink);font-weight:600}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.controls{display:flex;flex-wrap:wrap;gap:16px 22px;align-items:flex-end;margin-top:18px}
+.field{display:grid;gap:6px}
+.field>label,.field>span{font-size:12px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);padding:9px 14px;font:500 14px var(--text);cursor:pointer;border-right:1px solid var(--line);min-width:42px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--water);color:#fff}
+.seed{display:flex;gap:6px}
+.seed input{width:120px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:14px var(--mono)}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px;border-radius:10px;font:500 14px var(--text);cursor:pointer;transition:transform .08s ease, background .15s}
+.btn:hover{background:var(--chip)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--water);border-color:var(--water);color:#fff;font-weight:600;padding:11px 20px;font-size:15px}
+.btn.primary:hover{filter:brightness(1.07);background:var(--water)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.status{display:flex;gap:12px;align-items:center;margin-top:16px;min-height:28px;font-size:14px}
+.spinner{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--chip);border-top-color:var(--water);animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s}}
+.log{font:12.5px/1.6 var(--mono);color:var(--ink2);margin-top:8px;max-height:130px;overflow:auto}
+.log div::before{content:"› ";color:var(--water)}
+
+main{padding:10px 0 60px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.imgcard{position:sticky;top:12px}
+@media (max-width:900px){.imgcard{position:static}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 13px;font:500 13px var(--text);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs .spacer{flex:1}
+.imgbox{border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#000}
+.imgbox img{display:block;width:100%;height:auto}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2);margin-top:10px}
+.meta b{color:var(--ink);font-weight:600}
+
+.q{border-top:1px solid var(--line);padding:14px 0}
+.q:first-of-type{border-top:0;padding-top:4px}
+.qhead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.qid{font:600 12px var(--mono);background:var(--chip);border-radius:6px;padding:2px 6px}
+.skill{font-size:12px;color:var(--ink2)}
+.where{font-size:12px;color:var(--ink2);margin-left:auto}
+.qtext{font-size:15px;margin-bottom:9px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 11px;font:500 13.5px var(--mono);cursor:pointer;min-width:44px}
+.opt[aria-pressed="true"]{background:var(--water);border-color:var(--water);color:#fff}
+.opt.none{font-family:var(--text);font-size:13px}
+.num{width:140px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:14px var(--mono)}
+.verdict{margin-top:9px;font-size:13.5px;display:none;padding:8px 10px;border-radius:8px}
+.verdict.show{display:block}
+.verdict.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ink)}
+.verdict.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--ink)}
+.verdict b.ok{color:var(--ok)} .verdict b.bad{color:var(--bad)}
+.verdict code{background:var(--chip);padding:1px 5px;border-radius:5px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.score{font:600 15px var(--display)}
+.ask{margin-top:8px;font-size:13px}
+.ask summary{cursor:pointer;color:var(--water)}
+.ask pre{white-space:pre-wrap;font:12px/1.5 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
+
+section.more{margin-top:18px}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:12px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;background:var(--bg);border-radius:8px;padding:8px 10px;border:1px solid var(--line)}
+.check .dot{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+.dot.pass{background:var(--ok)} .dot.fail{background:var(--bad)} .dot.offline{background:var(--warn)}
+.check code{font-size:12px;word-break:break-word}
+.check small{display:block;color:var(--ink2);margin-top:2px;word-break:break-word}
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:700px){.twin{grid-template-columns:1fr}}
+.twin figure{margin:0}
+.twin figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
+.flip{display:grid;gap:6px;margin-top:12px;font-size:14px}
+.flip div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.empty{color:var(--ink2);text-align:center;padding:50px 10px}
+.empty h2{color:var(--ink);margin-bottom:8px}
+.error{color:var(--bad);white-space:pre-wrap;font:12px var(--mono)}
+.hidden{display:none !important}
+footer{color:var(--ink2);font-size:13px;padding:24px 0 40px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="eyebrow">ThirstMap Live · working prototype</p>
+    <h1>Make a brand-new task. Then try to beat the AI.</h1>
+    <p class="lede">Press <b>Generate</b> and the real ThirstMap code, running right here in your browser, builds a 4 × 4 km landscape nobody has seen before. It simulates where every drop of water flows, places an AI data centre and its wastewater outfall, draws the scene three ways and checks every question. Because the code built the world, it already knows every answer. You don't, and neither did the AI models we tested.</p>
+    <div class="steps" aria-label="What happens">
+      <span><b>1</b> terrain + water simulation</span><span><b>2</b> answers from the simulation</span><span><b>3</b> satellite · map · thermal images</span><span><b>4</b> validators drop unfair questions</span><span><b>5</b> you answer, the real scorer marks you</span><span><b>6</b> one small change, the twin, flips the answer</span>
+    </div>
+    <p class="links">
+      <a href="../">Results and findings</a>
+      <a href="../leaderboard/">Leaderboard: score your own model</a>
+      <a href="../film.html">The film</a>
+      <a href="../human/">Human test</a>
+      <a href="https://github.com/yugesh1111/THIRSTMAP">Code and full dataset (5,761 tasks)</a>
+    </p>
+
+    <div class="panel controls" role="group" aria-label="Task settings">
+      <div class="field"><span id="lvl-l">Difficulty</span>
+        <div class="seg" id="level" role="group" aria-labelledby="lvl-l">
+          <button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="3" aria-pressed="true">3</button><button type="button" data-v="4" aria-pressed="false">4</button><button type="button" data-v="5" aria-pressed="false">5</button>
+        </div>
+      </div>
+      <div class="field"><label for="seed">Seed</label>
+        <div class="seed"><input id="seed" type="number" min="1" max="999999" inputmode="numeric"><button class="btn" type="button" id="dice" title="New random seed" aria-label="New random seed">🎲</button></div>
+      </div>
+      <button class="btn primary" type="button" id="go" disabled>Starting Python…</button>
+      <p class="muted" style="font-size:13px;max-width:34ch">Same seed, same landscape, every time. The first run loads Python (about 20–40 s); later tasks take a few seconds.</p>
+    </div>
+    <div class="status" id="status" aria-live="polite"><div class="spinner" id="spin"></div><span id="stage">Loading Python and the ThirstMap code…</span></div>
+    <div class="log" id="log"></div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div id="empty" class="panel empty"><h2>No task yet</h2><p>Pick a difficulty and press Generate. Every seed is a different world.</p></div>
+    <div id="err" class="panel hidden"><h3>Something went wrong</h3><p class="error" id="errtext"></p></div>
+
+    <div id="result" class="hidden">
+      <div class="grid">
+        <div class="panel imgcard">
+          <div class="tabs" id="tabs"></div>
+          <div class="imgbox"><img id="img" alt="Generated scene"></div>
+          <div class="meta" id="meta"></div>
+        </div>
+        <div class="panel">
+          <h2>Your questions</h2>
+          <p class="muted" style="font-size:13px;margin:4px 0 8px">Every question here passed the validators. Answer from the image, then check.</p>
+          <div id="questions"></div>
+          <div class="actions">
+            <button class="btn primary" type="button" id="check">Check my answers</button>
+            <span class="score" id="score" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+
+      <section class="more panel">
+        <h2>The twin: one small change, the answer must flip</h2>
+        <p class="muted" style="margin-top:4px">This catches models that answer from habit. The code changes one thing in this same landscape and keeps only the questions whose correct answer changes.</p>
+        <div class="actions"><button class="btn" type="button" id="twinbtn">Make this scene's twin</button><span id="twinstatus" class="muted" aria-live="polite"></span></div>
+        <div id="twinout" class="hidden">
+          <p style="margin-top:12px"><b>What changed:</b> <span id="twinchange"></span></p>
+          <div class="flip" id="flip"></div>
+          <div class="twin" id="twinimgs"></div>
+        </div>
+      </section>
+
+      <section class="more panel">
+        <h2>Validation report for this scene</h2>
+        <p class="muted" style="margin-top:4px">The same checks that built the published dataset. A question that fails any check is dropped, never edited, and a scene with too few questions left is regenerated.</p>
+        <div class="checks" id="checks"></div>
+        <p class="muted" style="font-size:13px;margin-top:10px" id="dropped"></p>
+        <div class="actions"><button class="btn" type="button" id="dl">Download answer_key.json</button><button class="btn" type="button" id="dlimg">Download this image</button></div>
+      </section>
+    </div>
+  </div>
+</main>
+<footer><div class="wrap">ThirstMap · Innodata AI Hackathon 2026, Track 2 · Runs the unchanged <code>thirstmap</code> package and <code>generate.py</code> from <a href="https://github.com/yugesh1111/THIRSTMAP">the repository</a> through <a href="https://pyodide.org">Pyodide</a>. Nothing is sent to a server: the landscape is built on your machine.</div></footer>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const worker = new Worker("worker.js");
+let nextId = 1; const waiting = {};
+let busy = true, data = null, style = null, showReveal = false, twin = null, answers = {};
+const t0 = performance.now();
+
+worker.onmessage = (e) => {
+  const m = JSON.parse(e.data);
+  if (m.progress) return onProgress(m.progress, m.detail);
+  const r = JSON.parse(m.result); waiting[m.id](r); delete waiting[m.id];
+};
+function call(cmd, args) { return new Promise((res) => { const id = nextId++; waiting[id] = res; worker.postMessage({ id, cmd, args }); }); }
+
+function log(t) { const d = document.createElement("div"); d.textContent = t; $("#log").append(d); $("#log").scrollTop = 1e9; }
+function setStage(t, spin = true) { $("#stage").textContent = t; $("#spin").classList.toggle("hidden", !spin); }
+function onProgress(stage, detail) {
+  if (stage === "ready") { log(`ready: ${detail} files of ThirstMap code loaded in ${((performance.now() - t0) / 1000).toFixed(0)} s`); return; }
+  if (stage === "done") return;
+  setStage(detail.charAt(0).toUpperCase() + detail.slice(1) + "…"); log(detail);
+}
+
+// controls
+let level = 3;
+$("#level").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; level = +b.dataset.v;
+  for (const x of $("#level").children) x.setAttribute("aria-pressed", x === b); });
+const rnd = () => { $("#seed").value = 1 + Math.floor(Math.random() * 99999); };
+$("#dice").onclick = rnd; rnd();
+$("#go").onclick = generate;
+
+call("boot").then(() => { busy = false; $("#go").disabled = false; $("#go").textContent = "Generate a new task"; setStage("Python is ready. Press Generate.", false); });
+
+async function generate() {
+  if (busy) return; busy = true; $("#go").disabled = true; $("#log").textContent = "";
+  const seed = Math.max(1, Math.min(999999, parseInt($("#seed").value || "1", 10)));
+  $("#seed").value = seed;
+  log(`level ${level}, seed ${seed}`);
+  const r = await call("generate", { level, seed });
+  busy = false; $("#go").disabled = false; $("#go").textContent = "Generate another";
+  if (r.error) return showError(r);
+  $("#err").classList.add("hidden");
+  setStage(`Built and validated in ${r.seconds} s${r.attempts > 1 ? ` (${r.attempts - 1} earlier attempt${r.attempts > 2 ? "s" : ""} failed validation and ${r.attempts > 2 ? "were" : "was"} regenerated)` : ""}.`, false);
+  data = r; answers = {}; twin = null; showReveal = false;
+  render(); rnd();
+}
+function showError(r) { setStage("Failed.", false); $("#err").classList.remove("hidden"); $("#errtext").textContent = r.error + "\n" + (r.trace || ""); }
+
+const STYLE_NAME = { satellite: "Satellite", map: "Topographic map", thermal: "Thermal" };
+const SKILL = (s) => s.replace(/_/g, " ");
+function render() {
+  $("#empty").classList.add("hidden"); $("#result").classList.remove("hidden");
+  const used = new Set(data.questions.flatMap((q) => q.styles));
+  const styles = ["satellite", "map", "thermal"].filter((s) => data.images[s]);
+  style = styles.find((s) => used.has(s)) || styles[0];
+  const tabs = $("#tabs"); tabs.textContent = "";
+  for (const s of styles) { const b = document.createElement("button"); b.type = "button"; b.textContent = STYLE_NAME[s]; b.dataset.s = s; b.onclick = () => { style = s; drawImg(); }; tabs.append(b); }
+  const sp = document.createElement("span"); sp.className = "spacer"; tabs.append(sp);
+  const rv = document.createElement("button"); rv.type = "button"; rv.id = "reveal"; rv.textContent = "Show answer key"; rv.onclick = () => { showReveal = !showReveal; drawImg(); }; tabs.append(rv);
+  $("#meta").innerHTML = `<span>Scene <b>${data.scene_id}</b></span><span>Difficulty <b>${data.level}/5</b></span><span>${data.drain}</span><span><b>${data.questions.length}</b> questions kept</span>`;
+  drawImg(); drawQuestions(); drawChecks();
+  $("#score").textContent = ""; $("#twinout").classList.add("hidden"); $("#twinstatus").textContent = ""; $("#twinbtn").disabled = false;
+}
+function drawImg() {
+  for (const b of $("#tabs").querySelectorAll("button[data-s]")) b.setAttribute("aria-pressed", b.dataset.s === style);
+  $("#reveal").setAttribute("aria-pressed", showReveal); $("#reveal").textContent = showReveal ? "Hide answer key" : "Show answer key";
+  $("#img").src = data.images[style + (showReveal ? "_reveal" : "")];
+  $("#img").alt = `${STYLE_NAME[style]} image of scene ${data.scene_id}${showReveal ? ", with the answer key drawn on it" : ""}`;
+}
+const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+function drawQuestions() {
+  const box = $("#questions"); box.textContent = "";
+  for (const q of data.questions) {
+    const el = document.createElement("div"); el.className = "q"; el.id = "q-" + q.id;
+    el.innerHTML = `<div class="qhead"><span class="qid">${q.id}</span><span class="skill">${SKILL(q.skill)}</span><span class="where">in: ${q.styles.map((s) => STYLE_NAME[s]).join(", ")}</span></div><p class="qtext"></p><div class="opts"></div><div class="verdict"></div>
+      <details class="ask"><summary>Ask an AI model this exact question</summary><pre></pre><button class="btn" type="button">Copy prompt</button></details>`;
+    el.querySelector(".qtext").textContent = q.question;
+    const prompt = q.prompts[q.styles[0]];
+    el.querySelector("pre").textContent = prompt + `\n\n(Attach the ${STYLE_NAME[q.styles[0]].toLowerCase()} image. Use "Download this image" below.)`;
+    el.querySelector(".ask .btn").onclick = (ev) => { navigator.clipboard.writeText(prompt); ev.target.textContent = "Copied"; };
+    el.addEventListener("mouseenter", () => { if (!q.styles.includes(style)) { style = q.styles[0]; drawImg(); } });
+    const opts = el.querySelector(".opts");
+    if (q.scoring === "number") {
+      const i = document.createElement("input"); i.type = "number"; i.className = "num"; i.placeholder = q.id === "Q10" ? "metres" : "°C";
+      i.setAttribute("aria-label", "Your answer to " + q.id); i.oninput = () => { answers[q.id] = i.value === "" ? undefined : +i.value; };
+      opts.append(i);
+    } else {
+      const list = q.scoring === "compass" ? COMPASS : q.options || [];
+      const multi = q.scoring === "set";
+      if (multi) answers[q.id] = [];
+      for (const o of list) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = o; b.setAttribute("aria-pressed", "false");
+        b.onclick = () => {
+          if (multi) { const s = new Set(answers[q.id]); s.has(o) ? s.delete(o) : s.add(o); answers[q.id] = [...s];
+            for (const x of opts.children) x.setAttribute("aria-pressed", x.classList.contains("none") ? answers[q.id].length === 0 && x.dataset.touched === "1" : answers[q.id].includes(x.textContent)); }
+          else { answers[q.id] = o; for (const x of opts.children) x.setAttribute("aria-pressed", x === b); }
+        };
+        opts.append(b);
+      }
+      if (multi) { const n = document.createElement("button"); n.type = "button"; n.className = "opt none"; n.textContent = "none of them"; n.setAttribute("aria-pressed", "false");
+        n.onclick = () => { answers[q.id] = []; n.dataset.touched = "1"; for (const x of opts.children) x.setAttribute("aria-pressed", x === n); }; opts.append(n); }
+    }
+    box.append(el);
+  }
+}
+const fmt = (v) => Array.isArray(v) ? (v.length ? v.join(", ") : "none") : String(v);
+const TAG = { missed_some: "missed some", extra_labels: "added wrong ones", wrong_direction: "wrong direction", underestimate: "too low", overestimate: "too high" };
+const tagText = (t) => t.startsWith("trap:") ? `fell for the trap: ${t.slice(5).replace(/_/g, " ")}` : (TAG[t] || t.replace(/_/g, " "));
+$("#check").onclick = async () => {
+  if (!data || busy) return;
+  const given = {};
+  for (const q of data.questions) if (answers[q.id] !== undefined && !(Array.isArray(answers[q.id]) && answers[q.id].length === 0 && q.scoring === "set" && !document.querySelector(`#q-${q.id} .none[aria-pressed="true"]`))) given[q.id] = answers[q.id];
+  const unanswered = data.questions.filter((q) => !(q.id in given));
+  for (const q of unanswered) given[q.id] = q.scoring === "set" ? [] : (q.scoring === "number" ? -1 : "");
+  busy = true; const r = await call("score", { answers: given }); busy = false;
+  if (r.error) return showError(r);
+  let ok = 0, credit = 0;
+  for (const q of data.questions) {
+    const v = r[q.id], el = document.querySelector(`#q-${q.id} .verdict`);
+    ok += v.correct; credit += v.credit;
+    const skipped = unanswered.includes(q);
+    el.className = "verdict show " + (v.correct ? "ok" : "bad");
+    el.innerHTML = v.correct ? `<b class="ok">✓ Right.</b> Answer: <code>${fmt(v.gold)}</code>`
+      : `<b class="bad">✗ ${skipped ? "Not answered." : "Wrong."}</b> Correct answer: <code>${fmt(v.gold)}</code>${!skipped && v.tags.length ? ` · ${v.tags.map(tagText).join(", ")}` : ""}${q.scoring === "set" && !skipped && v.credit > 0 ? ` · partial credit ${Math.round(v.credit * 100)}%` : ""}`;
+  }
+  $("#score").textContent = `${ok} / ${data.questions.length} right · Gemini 3.5 Flash averaged 77% on the published set; the open models scored at chance.`;
+  showReveal = true; drawImg();
+};
+function drawChecks() {
+  const box = $("#checks"); box.textContent = "";
+  for (const c of data.checks) {
+    const d = document.createElement("div"); d.className = "check";
+    const sym = c.status === "pass" ? "✓" : c.status === "fail" ? "✗" : "i";
+    d.innerHTML = `<span class="dot ${c.status}" aria-label="${c.status}">${sym}</span><div><code></code><small></small></div>`;
+    d.querySelector("code").textContent = c.name; d.querySelector("small").textContent = c.status === "fail" ? "failed: questions in this style that depend on it were dropped. " + c.info : c.info;
+    box.append(d);
+  }
+  const dr = Object.entries(data.dropped);
+  $("#dropped").textContent = dr.length ? "Dropped here: " + dr.map(([k, v]) => `${k} (${v})`).join(" · ") : "No question was dropped in this scene.";
+}
+$("#twinbtn").onclick = async () => {
+  if (!data || busy) return; busy = true; $("#twinbtn").disabled = true; $("#twinstatus").textContent = "Building the twin…";
+  const r = await call("twin"); busy = false;
+  if (r.error) { $("#twinbtn").disabled = false; return showError(r); }
+  if (!r.ok) { $("#twinstatus").textContent = "No single change flips an answer in this scene while passing every check, so no twin is made (as in the dataset). Try another seed."; return; }
+  $("#twinstatus").textContent = `Built and validated in ${r.seconds} s.`;
+  $("#twinchange").textContent = r.change;
+  $("#flip").innerHTML = r.pairs.map((p) => `<div><span class="qid">${p.id}</span> ${escapeHtml(p.question)}<br><span class="muted">original:</span> <code>${fmt(p.before)}</code> &nbsp;→&nbsp; <span class="muted">twin:</span> <b><code>${fmt(p.after)}</code></b></div>`).join("");
+  const st = r.pairs[0].styles[0];
+  $("#twinimgs").innerHTML = `<figure><img src="${data.images[st]}" alt="Original scene" style="width:100%;border-radius:8px"><figcaption>Original (${STYLE_NAME[st]})</figcaption></figure><figure><img src="${r.images[st]}" alt="Twin scene" style="width:100%;border-radius:8px"><figcaption>Twin: ${escapeHtml(r.change)}</figcaption></figure>`;
+  $("#twinout").classList.remove("hidden");
+};
+function escapeHtml(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function download(name, href) { const a = document.createElement("a"); a.href = href; a.download = name; a.click(); }
+$("#dl").onclick = () => data && download(`${data.scene_id}_answer_key.json`, URL.createObjectURL(new Blob([JSON.stringify(data.answer_key, null, 2)], { type: "application/json" })));
+$("#dlimg").onclick = () => data && download(`${data.scene_id}_${style}${showReveal ? "_reveal" : ""}.png`, data.images[style + (showReveal ? "_reveal" : "")]);
+</script>
+</body>
+</html>

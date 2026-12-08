@@ -1,10 +1,11 @@
 name: demo-pages
 # Publishes docs/demo (build_demo.py) and the human test (human_eval.py) to the gh-pages branch, served by
-# GitHub Pages: https://yugesh1111.github.io/THIRSTMAP/ and https://yugesh1111.github.io/THIRSTMAP/human/
+# GitHub Pages: https://yugesh1111.github.io/THIRSTMAP/, /human/, /leaderboard/ and /app/ (ThirstMap Live:
+# the real pipeline run in the browser by Pyodide; the bundle copies thirstmap/ and generate.py unchanged)
 on:
   push:
     branches: [main]
-    paths: ["docs/demo/**", "human_eval/**", "docs/video/**", "docs/leaderboard/**"]
+    paths: ["docs/demo/**", "human_eval/**", "docs/video/**", "docs/leaderboard/**", "docs/app/**", "thirstmap/**", "generate.py"]
   workflow_dispatch:
 
 permissions:
@@ -30,6 +31,7 @@ jobs:
           cp docs/video/thirstmap_film.mp4 docs/video/thirstmap_film_short.mp4 docs/video/*.vtt docs/video/*poster.jpg site/
           cp docs/video/watch.html site/film.html
           cp -r docs/leaderboard site/leaderboard
+          python3 docs/app/make_bundle.py site/app
           cd site
           git init -q -b gh-pages
           git config user.name "Amritha S"
