@@ -1,0 +1,367 @@
+<!doctype html>
+<html data-theme="dark" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore the dataset · ThirstMap</title>
+<meta name="description" content="Every scene in the ThirstMap dataset: zoom into the satellite, map and thermal images, see each question's answer, compare a scene with its twin, and save any view.">
+<style>
+.ex-head{padding:34px 0 8px}
+.ex-head h1{font-size:clamp(30px,3.4vw,44px);max-width:22ch}
+.ex-head .intro{color:#B5B9BD;font-size:17.5px;max-width:64ch;margin-top:12px}
+.ex-stats{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:16px;font:500 15px "IBM Plex Sans",sans-serif;color:#B5B9BD}
+.ex-sum{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-top:26px}
+@media (max-width:900px){.ex-sum{grid-template-columns:1fr}}
+.sumcard{background:#1E2023;border:1px solid #303338;border-radius:16px;padding:20px 22px}
+.sumcard h2{font-size:22px;margin-bottom:12px}
+.sumtab{width:100%;border-collapse:collapse;font:500 15px "IBM Plex Sans",sans-serif}
+.sumtab th{text-align:left;font-weight:500;color:#B5B9BD;padding:9px 12px 9px 0;border-bottom:1px solid #303338;vertical-align:top}
+.sumtab td{color:#EDEDEA;padding:9px 0;border-bottom:1px solid #303338}
+.sumtab b{color:#9FC2D4;font-weight:600}
+.sumtab .tot th,.sumtab .tot td{border-bottom:0;color:#EDEDEA;font-weight:650;padding-top:12px}
+.note{color:#B5B9BD;font-size:15px;margin-top:12px}
+.note a{color:#9FC2D4}
+.perf{display:grid;gap:9px}
+.pr{display:grid;grid-template-columns:170px 1fr 44px;gap:10px;align-items:center;font:500 14px "IBM Plex Sans",sans-serif;color:#EDEDEA}
+.pb{position:relative;height:12px;background:#17181A;border-radius:6px}
+.pb i{position:absolute;left:0;top:0;bottom:0;background:#9FC2D4;border-radius:6px}
+.pb b{position:absolute;top:-4px;bottom:-4px;width:2px;background:#CDB48A}
+.pv{text-align:right;font-weight:700}
+.gridh{font-size:26px;margin-top:40px}
+.ex-dl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:18px;color:#B5B9BD;font-size:15px}
+.ex-dl a{text-decoration:none}
+.ex-dl span{max-width:62ch}
+.ex-stats b{font:700 26px/1 "IBM Plex Sans",sans-serif;color:#EDEDEA;margin-right:6px}
+.wrapx{max-width:1320px;margin:0 auto;padding-inline:max(18px,env(safe-area-inset-left,0px))}
+.filters{position:sticky;top:57px;z-index:20;margin-top:18px;padding:12px 0;background:rgba(23,24,26,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid #303338;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.fg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fg > span{font:600 13px "IBM Plex Sans",sans-serif;color:#8A8F95;margin-right:2px}
+.pill{border:1px solid #464A50;background:none;color:#B5B9BD;border-radius:999px;padding:6px 12px;font:600 13.5px "IBM Plex Sans",sans-serif;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.pill:hover{color:#EDEDEA;border-color:#9FC2D4}
+.pill[aria-pressed="true"]{background:#9FC2D4;border-color:#9FC2D4;color:#111213}
+.filters select,.filters input{background:#17181A;border:1px solid #464A50;color:#EDEDEA;border-radius:10px;padding:7px 10px;font:500 14px "IBM Plex Sans",sans-serif}
+.filters input{width:150px}
+.count{margin-left:auto;font:500 14px "IBM Plex Sans",sans-serif;color:#B5B9BD}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin:18px 0 60px}
+.card{background:#1E2023;border:1px solid #303338;border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;padding:0;color:inherit;font:inherit;transition:transform .18s cubic-bezier(.2,.8,.2,1),border-color .18s,box-shadow .18s}
+.card:hover{transform:translateY(-3px);border-color:#9FC2D4;box-shadow:0 18px 30px -18px rgba(0,0,0,.7)}
+.card img{display:block;width:100%;aspect-ratio:800/830;object-fit:cover;background:#101112;border-radius:0}
+.card .meta{padding:10px 12px 12px;display:grid;gap:4px}
+.card .id{font:700 14px "IBM Plex Sans",sans-serif;color:#EDEDEA}
+.card .sub{font:500 12.5px "IBM Plex Sans",sans-serif;color:#B5B9BD;display:flex;gap:8px;flex-wrap:wrap}
+.card .twin{color:#CDB48A}
+.empty{color:#B5B9BD;padding:60px 0;text-align:center;font-size:17px}
+.more{display:flex;justify-content:center;margin:-40px 0 60px}
+
+/* viewer */
+.viewer{position:fixed;inset:0;z-index:80;background:#101112;display:grid;grid-template-columns:minmax(0,1fr) 400px;opacity:0;pointer-events:none;transition:opacity .25s}
+.viewer.open{opacity:1;pointer-events:auto}
+@media (max-width:900px){.viewer{grid-template-columns:1fr;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}}
+.stage{position:relative;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(800px 500px at 50% 40%,#1B1C1F,#101112)}
+.stage.drag{cursor:grabbing}
+.stage img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;border-radius:0;max-width:none;image-rendering:auto}
+.stage img.pix{image-rendering:pixelated}
+.stage .fadein{animation:fi .3s ease}
+@keyframes fi{from{opacity:.35}to{opacity:1}}
+.tools{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
+.tools > *{pointer-events:auto}
+.seg{display:inline-flex;background:rgba(23,24,26,.9);border:1px solid #303338;border-radius:11px;padding:3px}
+.seg button{background:none;border:0;color:#B5B9BD;border-radius:8px;padding:7px 11px;font:600 13.5px "IBM Plex Sans",sans-serif;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#EDEDEA;color:#17181A}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.zoom button,.tbtn{width:42px;height:42px;border-radius:11px;border:1px solid #303338;background:rgba(23,24,26,.9);color:#EDEDEA;font:700 18px "IBM Plex Sans",sans-serif;cursor:pointer;display:grid;place-items:center}
+.zoom button:hover,.tbtn:hover{border-color:#9FC2D4;color:#9FC2D4}
+.zoom .lv{width:42px;text-align:center;font:600 12px "IBM Plex Sans",sans-serif;color:#B5B9BD;background:rgba(23,24,26,.9);border-radius:8px;padding:4px 0}
+.hint{position:absolute;left:12px;bottom:12px;font:500 12.5px "IBM Plex Sans",sans-serif;color:#8A8F95;background:rgba(23,24,26,.85);padding:6px 10px;border-radius:9px}
+@media (max-width:900px){.hint{display:none}}
+.side{background:#17181A;border-left:1px solid #303338;overflow:auto;padding:18px 18px 30px;display:flex;flex-direction:column;gap:14px}
+@media (max-width:900px){.side{border-left:0;border-top:1px solid #303338}}
+.side .top{display:flex;gap:8px;align-items:center}
+.side h2{font-size:22px;flex:1}
+.side .facts{display:flex;flex-wrap:wrap;gap:6px}
+.side .facts span{background:#26292D;border-radius:999px;padding:4px 10px;font:600 12.5px "IBM Plex Sans",sans-serif;color:#B5B9BD}
+.side .facts .tw{color:#CDB48A}
+.change{background:rgba(205,180,138,.1);border-left:3px solid #CDB48A;border-radius:8px;padding:10px 12px;font-size:15px}
+.qs{display:grid;gap:8px}
+.qq{background:#1E2023;border:1px solid #303338;border-radius:12px;padding:11px 12px}
+.qq .h{display:flex;gap:8px;align-items:baseline;font:600 12.5px "IBM Plex Sans",sans-serif;color:#B5B9BD}
+.qq .h b{color:#CDB48A;font-weight:650}
+.qq .h .st{margin-left:auto;color:#8A8F95}
+.qq p{margin:6px 0 8px;font-size:15px;line-height:1.45;color:#EDEDEA}
+.qq .a{font:600 14px "IBM Plex Sans",sans-serif;color:#B5B9BD}
+.qq .a code{font:700 14px "IBM Plex Sans",sans-serif;color:#9FC2D4;background:#17181A;border-radius:6px;padding:2px 7px}
+.qq .a .was{color:#8A8F95;text-decoration:line-through;margin-right:6px}
+.qq.hid .a code{filter:blur(6px);cursor:pointer}
+.cap{display:grid;gap:8px;background:#1E2023;border:1px solid #303338;border-radius:12px;padding:12px}
+.cap h3{font-size:16px}
+.cap .row{display:flex;gap:8px;flex-wrap:wrap}
+.cap label{font:500 13.5px "IBM Plex Sans",sans-serif;color:#B5B9BD;display:flex;gap:6px;align-items:center}
+.abtn{border:1px solid #464A50;background:none;color:#EDEDEA;border-radius:10px;padding:9px 13px;font:600 14px "IBM Plex Sans",sans-serif;cursor:pointer}
+.abtn:hover{border-color:#9FC2D4;color:#9FC2D4}
+.abtn.p{background:#9FC2D4;border-color:#9FC2D4;color:#111213}
+.abtn.p:hover{background:#BFD6E2;color:#111213}
+.xbtn{position:absolute;right:12px;top:12px;z-index:3;border:1px solid #EDEDEA;background:#EDEDEA;color:#17181A;border-radius:11px;padding:9px 14px;font:700 14px "IBM Plex Sans",sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.xbtn:hover{background:#fff}
+.tools{padding-right:110px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:#B5B9BD;font:500 15px "IBM Plex Sans",sans-serif;pointer-events:none}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"><link rel="stylesheet" href="../_site/theme.css?v=957acb7a33"><script src="../_site/site.js?v=957acb7a33" defer></script></head>
+<body>
+<main>
+  <div class="wrapx ex-head">
+    <h1>The synthetic dataset ThirstMap generated</h1>
+    <p class="intro">ThirstMap's code raised every landscape, simulated its water and wrote every answer, so no answer was labelled by hand. Here is every scene it built, with its satellite, map and thermal images, every question and its answer, and its before-and-after twin. Open a scene, zoom in to the pixels a model had to read, and save any view you want.</p>
+    <div class="ex-stats" id="stats"></div>
+    <div class="ex-dl"><a class="abtn p" href="https://github.com/yugesh1111/THIRSTMAP/releases/tag/dataset-v1.0">Download the full dataset (2.2 GB)</a><span>Three zip files: levels 1–3, levels 4–5 and the real terrain. Every image as a lossless PNG, every answer key, and <code>tasks.jsonl</code> with all 5,779 prompts.</span></div>
+  </div>
+  <div class="wrapx ex-sum">
+    <div class="sumcard">
+      <h2>What we generated</h2>
+      <table class="sumtab"><tbody>
+        <tr><th scope="row">Synthetic landscapes</th><td><b>250</b> scenes, <b>4,643</b> tasks</td></tr>
+        <tr><th scope="row">Real terrain (Navi Mumbai, Hyderabad, Pune, Chennai)</th><td><b>60</b> scenes, <b>1,136</b> tasks</td></tr>
+        <tr><th scope="row">Before-and-after twins</th><td><b>307</b> scenes with a twin, <b>730</b> answer-flipping pairs</td></tr>
+        <tr><th scope="row">Variation</th><td>3 image styles, 5 difficulty levels, 10 reasoning skills</td></tr>
+        <tr class="tot"><th scope="row">In all</th><td><b>310</b> scenes, <b>5,779</b> tasks, <b>2.2 GB</b>, built in 26 minutes</td></tr>
+      </tbody></table>
+      <p class="note">Every answer comes from the water simulation, is re-checked by an independent hydrology library and must be visible in the image's own pixels. A question that fails a check is dropped, never edited.</p>
+    </div>
+    <div class="sumcard">
+      <h2>How the models did</h2>
+      <p class="note" style="margin-top:0">The same 83 questions from this dataset, with the image. Random guessing scores 14%.</p>
+      <div class="perf">
+        <div class="pr"><span>Gemini 3.5 Flash</span><span class="pb"><i style="width:77%"></i><b style="left:14%"></b></span><span class="pv">77%</span></div>
+        <div class="pr"><span>Gemini 3.1 Flash-Lite</span><span class="pb"><i style="width:48%"></i><b style="left:14%"></b></span><span class="pv">48%</span></div>
+        <div class="pr"><span>Gemini 3.5 Flash-Lite</span><span class="pb"><i style="width:40%"></i><b style="left:14%"></b></span><span class="pv">40%</span></div>
+        <div class="pr"><span>Qwen2.5-VL-3B (open)</span><span class="pb"><i style="width:12%"></i><b style="left:14%"></b></span><span class="pv">12%</span></div>
+        <div class="pr"><span>Qwen2-VL-2B (open)</span><span class="pb"><i style="width:5%"></i><b style="left:14%"></b></span><span class="pv">5%</span></div>
+      </div>
+      <p class="note">On the twins, the best model got both halves of a pair right only <b>6 times out of 19</b>. Hide the image and Gemini 3.1 Flash-Lite drops from 48% to 15%, so the questions need the picture.</p>
+      <p class="note"><a href="../#results">Full results</a> · <a href="../leaderboard/">Leaderboard: score your own model</a></p>
+    </div>
+  </div>
+  <div class="wrapx"><h2 class="gridh">Every scene</h2></div>
+  <div class="wrapx">
+    <div class="filters" role="group" aria-label="Filter scenes">
+      <div class="fg" id="f-level"><span>Difficulty</span></div>
+      <div class="fg" id="f-terrain"><span>Terrain</span></div>
+      <div class="fg"><span>Skill</span><select id="f-skill" aria-label="Skill"><option value="">Any skill</option></select></div>
+      <div class="fg"><label style="font:600 13.5px "IBM Plex Sans",sans-serif;color:#B5B9BD;display:flex;gap:6px;align-items:center"><input type="checkbox" id="f-twins" style="width:auto"> Only scenes with a twin</label></div>
+      <div class="fg"><input id="f-search" type="search" placeholder="Seed or scene" aria-label="Search by seed or scene name"></div>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="more"><button class="abtn" id="more" type="button">Show more scenes</button></div>
+  </div>
+</main>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Scene viewer">
+  <div class="stage" id="stage">
+    <img id="vimg" alt="" draggable="false">
+    <div class="loading" id="vload">Loading the full-size image…</div>
+    <div class="tools">
+      <div class="seg" id="vstyles" role="group" aria-label="Image style"></div>
+      <div class="seg" id="vkey" role="group" aria-label="Answer key"><button type="button" data-k="0" aria-pressed="true">Image</button><button type="button" data-k="1" aria-pressed="false">Answer key</button></div>
+      <div class="seg" id="vtwin" role="group" aria-label="Original or twin"><button type="button" data-t="0" aria-pressed="true">Original</button><button type="button" data-t="1" aria-pressed="false">Twin</button></div>
+    </div>
+    <div class="zoom"><button type="button" id="zin" aria-label="Zoom in" title="Zoom in (+)">+</button><div class="lv" id="zlv">100%</div><button type="button" id="zout" aria-label="Zoom out" title="Zoom out (−)">−</button><button type="button" id="zfit" aria-label="Fit to screen" title="Fit (0)" style="font-size:13px">Fit</button></div>
+    <button type="button" class="xbtn" id="vx" aria-label="Close the image and go back to all scenes">✕ Close</button>
+    <div class="hint">Scroll or pinch to zoom · drag to move · T flips to the twin at the same spot</div>
+  </div>
+  <aside class="side">
+    <button class="abtn" type="button" id="vclose" title="Esc" style="align-self:flex-start">‹ Back to all scenes</button>
+    <div class="top"><h2 id="vtitle"></h2>
+      <button class="tbtn" type="button" id="vprev" aria-label="Previous scene" title="Previous scene (←)">‹</button>
+      <button class="tbtn" type="button" id="vnext" aria-label="Next scene" title="Next scene (→)">›</button>
+      </div>
+    <div class="facts" id="vfacts"></div>
+    <div class="change" id="vchange" hidden></div>
+    <div class="cap">
+      <h3>Save this view</h3>
+      <div class="row"><label><input type="checkbox" id="capnote" checked> Add a caption strip</label><label><input type="checkbox" id="caphi" checked> Full resolution</label></div>
+      <div class="row"><button class="abtn p" type="button" id="capview">Save what I see</button><button class="abtn" type="button" id="capfull">Save the whole image</button><button class="abtn" type="button" id="caplink">Copy link to this view</button></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:17px">Questions in this scene</h3><label style="font:500 13.5px "IBM Plex Sans",sans-serif;color:#B5B9BD;display:flex;gap:6px;align-items:center"><input type="checkbox" id="hideans"> Hide answers</label></div>
+    <div class="qs" id="vqs"></div>
+  </aside>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const STYLE = { satellite: "Satellite", map: "Topographic map", thermal: "Thermal" };
+const TERRAIN = { synthetic: "Synthetic", navi_mumbai: "Navi Mumbai", hyderabad: "Hyderabad", pune: "Pune", chennai: "Chennai" };
+const SKILL = { trace_downstream: "Follow the wastewater", order_along_flow: "Which village first", nature_based_filtering: "Place the wetland", read_elevation: "Read the heights", read_flow_direction: "Which way the stream runs", siting_downstream_impact: "Choose a safe site", trace_upstream_catchment: "What drains to the intake", read_colour_scale_threshold: "Read the heat", read_colour_scale_value: "Read the temperature", measure_along_flow: "How far the water travels" };
+const fmt = (x) => Array.isArray(x) ? (x.length ? x.join(", ") : "none") : String(x);
+let DATA = [], shown = [], page = 0, PER = 60;
+const F = { level: "", terrain: "", skill: "", q: "", twins: false };
+
+fetch("data/index.json").then((r) => r.json()).then((d) => {
+  DATA = d.scenes;
+  const nt = DATA.reduce((a, s) => a + s.tasks, 0), tw = DATA.filter((s) => s.twin).length;
+  $("#stats").innerHTML = `<span><b>${DATA.length}</b>scenes</span><span><b>${tw}</b>with a twin</span><span><b>${nt.toLocaleString("en-US")}</b>question-image tasks</span><span><b>${d.images.toLocaleString("en-US")}</b>images, full resolution</span><span><b>2.2 GB</b>full dataset, 4,665 files</span>`;
+  chips("#f-level", "level", [["", "All"], ...[1, 2, 3, 4, 5].map((l) => [String(l), String(l)])]);
+  const hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.get("terrain")) F.terrain = hp.get("terrain"); if (hp.get("twins")) F.twins = true;
+  chips("#f-terrain", "terrain", [["", "All"], ["real", "Real cities"], ...Object.entries(TERRAIN)]);
+  $("#f-twins").checked = F.twins; $("#f-twins").onchange = (e) => { F.twins = e.target.checked; apply(); };
+  for (const [k, v] of Object.entries(SKILL)) $("#f-skill").insertAdjacentHTML("beforeend", `<option value="${k}">${v}</option>`);
+  $("#f-skill").onchange = (e) => { F.skill = e.target.value; apply(); };
+  $("#f-search").oninput = (e) => { F.q = e.target.value.trim().toLowerCase(); apply(); };
+  apply(); fromHash();
+});
+function chips(sel, key, opts) {
+  for (const [v, label] of opts) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "pill"; b.textContent = label; b.setAttribute("aria-pressed", v === F[key]);
+    b.onclick = () => { F[key] = v; document.querySelectorAll(sel + " .pill").forEach((x) => x.setAttribute("aria-pressed", x === b)); apply(); };
+    $(sel).append(b);
+  }
+}
+function apply() {
+  shown = DATA.filter((s) => (!F.level || String(s.level) === F.level) && (!F.terrain || s.terrain === F.terrain || (F.terrain === "real" && s.terrain !== "synthetic")) && (!F.twins || s.twin)
+    && (!F.skill || s.q.some((q) => q.skill === F.skill)) && (!F.q || s.id.toLowerCase().includes(F.q) || String(s.seed).includes(F.q)));
+  page = 0; $("#grid").innerHTML = ""; more();
+}
+function more() {
+  const part = shown.slice(page * PER, (page + 1) * PER); page++;
+  if (!shown.length) $("#grid").innerHTML = `<p class="empty">No scene matches these filters. Clear one to see more.</p>`;
+  for (const s of part) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "card";
+    b.innerHTML = `<img loading="lazy" src="data/thumb/${s.id}.webp" alt="" width="260" height="270"><div class="meta"><span class="id">${s.title}</span><span class="sub"><span>Difficulty ${s.level}</span><span>${TERRAIN[s.terrain] || s.terrain}</span><span>${s.q.length} questions</span>${s.twin ? `<span class="twin">has a twin</span>` : ""}</span></div>`;
+    b.onclick = () => openScene(DATA.indexOf(s));
+    $("#grid").append(b);
+  }
+  $("#count").textContent = `${shown.length} of ${DATA.length} scenes`;
+  $(".more").style.display = page * PER < shown.length ? "flex" : "none";
+}
+$("#more").onclick = more;
+
+// ---------------- viewer ----------------
+const stage = $("#stage"), img = $("#vimg");
+let cur = -1, style = "satellite", key = false, twin = false, Z = { s: 1, x: 0, y: 0, fit: 1 }, natural = [800, 830];
+function sceneFolder(s) { return twin && s.twin ? s.twin.id : s.id; }
+function stylesOf(s) { return twin && s.twin ? s.twin.styles : s.styles; }
+function openScene(i, keepView) {
+  cur = i; const s = DATA[i];
+  if (!keepView) { twin = false; key = false; }
+  if (!stylesOf(s).includes(style)) style = stylesOf(s)[0];
+  const opening = !$("#viewer").classList.contains("open");
+  $("#viewer").classList.add("open"); if (opening) setTimeout(() => $("#vx").focus(), 50); document.documentElement.style.overflow = "hidden";
+  $("#vtitle").textContent = s.title;
+  $("#vfacts").innerHTML = `<span>Difficulty ${s.level} of 5</span><span>${TERRAIN[s.terrain] || s.terrain}</span><span>Seed ${s.seed}</span><span>${s.q.length} questions</span>${s.twin ? `<span class="tw">Twin: ${s.twin.kind}</span>` : ""}${s.credit ? `<span>${s.credit}</span>` : ""}`;
+  $("#vtwin").style.display = s.twin ? "" : "none";
+  const was = $("#viewer").classList.contains("open") || history.state?.tmScene;
+  history[was ? "replaceState" : "pushState"]({ tmScene: 1 }, "", "#s=" + s.id);
+  drawTools(); load(true); drawQs();
+}
+function drawTools() {
+  const s = DATA[cur], st = stylesOf(s);
+  $("#vstyles").innerHTML = ["satellite", "map", "thermal"].map((k) => `<button type="button" data-s="${k}" aria-pressed="${k === style}" ${st.includes(k) ? "" : "disabled title='Not drawn for this scene'"}>${STYLE[k]}</button>`).join("");
+  $("#vkey").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.k === "1") === key));
+  $("#vtwin").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.t === "1") === twin));
+  $("#vchange").hidden = !s.twin; if (s.twin) $("#vchange").innerHTML = `<b>Why a twin?</b> The twin is this same landscape with one change: ${s.twin.change}. That change moves the right answer, so a model that really reads the image gets both right, and a model that guesses from habit gives the same answer twice. ${twin ? "You are looking at the twin; answers that changed show the old one crossed out." : "Press <b>Twin</b> (or T) to flip to it at the same spot."}`;
+}
+$("#vstyles").onclick = (e) => { const b = e.target.closest("button[data-s]"); if (!b || b.disabled) return; style = b.dataset.s; drawTools(); load(false); };
+$("#vkey").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; key = b.dataset.k === "1"; drawTools(); load(false); };
+$("#vtwin").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; setTwin(b.dataset.t === "1"); };
+function setTwin(v) { const s = DATA[cur]; if (!s.twin) return; twin = v; if (!stylesOf(s).includes(style)) style = stylesOf(s)[0]; drawTools(); load(false); drawQs(); }
+function src() { return `data/img/${sceneFolder(DATA[cur])}/${style}${key ? "_reveal" : ""}.webp`; }
+function load(refit) {
+  $("#vload").style.display = "grid"; const want = src();
+  const pre = new Image();
+  pre.onload = () => {
+    if (want !== src()) return;
+    img.src = want; natural = [pre.naturalWidth, pre.naturalHeight];
+    img.width = natural[0]; img.height = natural[1];
+    img.classList.remove("fadein"); void img.offsetWidth; img.classList.add("fadein");
+    $("#vload").style.display = "none"; if (refit) fit(); else paint();
+  };
+  pre.onerror = () => { $("#vload").textContent = "This image could not be loaded."; };
+  pre.src = want;
+}
+function fit() {
+  const r = stage.getBoundingClientRect(); const pad = $(".tools").getBoundingClientRect().bottom - r.top + 10;
+  Z.fit = Math.min((r.width - 24) / natural[0], (r.height - pad - 24) / natural[1]);
+  Z.s = Z.fit; Z.x = (r.width - natural[0] * Z.s) / 2; Z.y = pad + (r.height - pad - natural[1] * Z.s) / 2; paint();
+}
+function paint() {
+  img.style.transform = `translate(${Z.x}px,${Z.y}px) scale(${Z.s})`;
+  img.classList.toggle("pix", Z.s >= 3);
+  $("#zlv").textContent = Math.round(Z.s * 100) + "%";
+}
+function zoomAt(f, cx, cy) {
+  const ns = Math.min(16, Math.max(Z.fit * 0.6, Z.s * f)); const k = ns / Z.s;
+  Z.x = cx - (cx - Z.x) * k; Z.y = cy - (cy - Z.y) * k; Z.s = ns; paint();
+}
+const center = () => { const r = stage.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+$("#zin").onclick = () => zoomAt(1.5, ...center());
+$("#zout").onclick = () => zoomAt(1 / 1.5, ...center());
+$("#zfit").onclick = fit;
+stage.addEventListener("wheel", (e) => { e.preventDefault(); const r = stage.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0022)), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+const ptrs = new Map(); let pinch = null;
+stage.addEventListener("pointerdown", (e) => { if (e.target.closest(".tools,.zoom")) return; stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); stage.classList.add("drag");
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) }; } });
+stage.addEventListener("pointermove", (e) => {
+  if (!ptrs.has(e.pointerId)) return; const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 2 && pinch) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); const r = stage.getBoundingClientRect();
+    zoomAt(d / pinch.d, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); pinch.d = d; return; }
+  Z.x += e.clientX - prev[0]; Z.y += e.clientY - prev[1]; paint();
+});
+const up = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) stage.classList.remove("drag"); };
+stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+stage.addEventListener("dblclick", (e) => { const r = stage.getBoundingClientRect(); zoomAt(2, e.clientX - r.left, e.clientY - r.top); });
+addEventListener("resize", () => { if (cur >= 0 && $("#viewer").classList.contains("open")) fit(); });
+
+function drawQs() {
+  const s = DATA[cur], hide = $("#hideans").checked; const base = Object.fromEntries(s.q.map((q) => [q.id, q]));
+  const list = twin && s.twin ? s.twin.q : s.q;
+  $("#vqs").innerHTML = list.map((q) => {
+    const was = twin && s.twin && base[q.id] && fmt(base[q.id].a) !== fmt(q.a) ? `<span class="was">${fmt(base[q.id].a)}</span>` : "";
+    return `<div class="qq${hide ? " hid" : ""}"><div class="h"><b>${SKILL[q.skill] || q.skill}</b><span>${q.id}</span><span class="st">${q.styles.map((x) => STYLE[x]).join(" · ")}</span></div><p></p><div class="a">Answer: ${was}<code>${fmt(q.a)}</code></div></div>`;
+  }).join("");
+  [...$("#vqs").querySelectorAll("p")].forEach((p, i) => { p.textContent = list[i].question; });
+  $("#vqs").querySelectorAll(".qq.hid code").forEach((c) => c.addEventListener("click", () => c.closest(".qq").classList.remove("hid")));
+}
+$("#hideans").onchange = drawQs;
+function shut() { $("#viewer").classList.remove("open"); document.documentElement.style.overflow = ""; }
+function close() { if (history.state?.tmScene) history.back(); else { shut(); history.replaceState(null, "", location.pathname); } }
+addEventListener("popstate", () => { if (!history.state?.tmScene) shut(); });
+$("#vx").onclick = close;
+$("#vclose").onclick = close;
+$("#vprev").onclick = () => openScene((cur - 1 + DATA.length) % DATA.length);
+$("#vnext").onclick = () => openScene((cur + 1) % DATA.length);
+addEventListener("keydown", (e) => {
+  if (!$("#viewer").classList.contains("open") || e.target.closest("input,select")) return;
+  const [cx, cy] = center();
+  if (e.key === "Escape") close(); else if (e.key === "ArrowRight") $("#vnext").click(); else if (e.key === "ArrowLeft") $("#vprev").click();
+  else if (e.key === "+" || e.key === "=") zoomAt(1.5, cx, cy); else if (e.key === "-") zoomAt(1 / 1.5, cx, cy); else if (e.key === "0") fit();
+  else if (e.key.toLowerCase() === "t") setTwin(!twin); else if (e.key.toLowerCase() === "k") { key = !key; drawTools(); load(false); }
+});
+
+// ---------------- capture ----------------
+function capture(whole) {
+  const s = DATA[cur], r = stage.getBoundingClientRect();
+  let sx = 0, sy = 0, sw = natural[0], sh = natural[1];
+  if (!whole) { sx = Math.max(0, -Z.x / Z.s); sy = Math.max(0, -Z.y / Z.s); sw = Math.min(natural[0] - sx, r.width / Z.s - Math.max(0, Z.x / Z.s)); sh = Math.min(natural[1] - sy, r.height / Z.s - Math.max(0, Z.y / Z.s)); }
+  if (sw <= 0 || sh <= 0) return;
+  const hi = $("#caphi").checked; const scale = whole ? 1 : (hi ? Math.max(1, Math.min(4, Z.s)) * (devicePixelRatio || 1) : 1);
+  const W = Math.round(sw * scale), H = Math.round(sh * scale), note = $("#capnote").checked, NH = note ? Math.max(34, Math.round(W / 26)) : 0;
+  const c = document.createElement("canvas"); c.width = W; c.height = H + NH; const g = c.getContext("2d");
+  g.imageSmoothingEnabled = Z.s < 3; g.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+  if (note) {
+    g.fillStyle = "#17181A"; g.fillRect(0, H, W, NH); g.fillStyle = "#EDEDEA"; g.font = `600 ${Math.round(NH * 0.42)}px "IBM Plex Sans", sans-serif`; g.textBaseline = "middle";
+    g.fillText(`ThirstMap · ${s.title}${twin ? " (twin)" : ""} · ${STYLE[style]}${key ? " · answer key" : ""}${whole ? "" : ` · ${Math.round(Z.s * 100)}%`}`, Math.round(NH * 0.4), H + NH / 2);
+  }
+  c.toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `thirstmap_${sceneFolder(s)}_${style}${key ? "_key" : ""}${whole ? "" : "_view"}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }, "image/png");
+}
+$("#capview").onclick = () => capture(false);
+$("#capfull").onclick = () => capture(true);
+$("#caplink").onclick = (e) => { const s = DATA[cur]; const u = `${location.origin}${location.pathname}#s=${s.id}&style=${style}${key ? "&key=1" : ""}${twin ? "&twin=1" : ""}`; navigator.clipboard.writeText(u); e.target.textContent = "Link copied"; setTimeout(() => { e.target.textContent = "Copy link to this view"; }, 1500); };
+function fromHash() {
+  const h = new URLSearchParams(location.hash.slice(1)); const id = h.get("s"); if (!id) return;
+  const i = DATA.findIndex((s) => s.id === id); if (i < 0) return;
+  style = h.get("style") || "satellite"; key = h.get("key") === "1"; twin = h.get("twin") === "1"; openScene(i, true);
+}
+</script>
+</body>
+</html>
