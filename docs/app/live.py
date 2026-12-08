@@ -54,6 +54,10 @@ def _timed(name, fn, label):
         t = time.time()
         out = fn(*a, **k)
         STATE.setdefault("timings", []).append((name, round(time.time() - t, 2)))
+        if name == "render":                     # label boxes, in the saved images' own pixels
+            STATE["labels"] = {st: dict(size=[int(v[0].shape[1]), int(v[0].shape[0])],
+                                        boxes=[[str(n).split()[0], [round(float(x), 1) for x in b]] for n, b in v[2]])
+                               for st, v in out[1].items()}
         if name == "make":
             STATE["attempts"] = STATE.get("attempts", 0) + 1
             STATE["last_scene"] = out
@@ -110,7 +114,7 @@ def cmd_generate(level, seed):
     return dict(
         scene_id=out.name, seed=key["seed"], level=key["level"], drain=key["drain_note"],
         seconds=round(time.time() - t, 1), attempts=STATE.get("attempts", 1), timings=STATE["timings"],
-        images=_images(out), questions=_questions(kept, key["drain_note"]),
+        images=_images(out), labels=STATE.get("labels", {}), questions=_questions(kept, key["drain_note"]),
         checks=_check_rows(report), keep=report["keep"],
         dropped={k: str(v) for k, v in report["drop"].items()},
         answer_key=key)
@@ -146,7 +150,7 @@ def cmd_twin():
     pairs = [dict(id=q["id"], question=q["question"], styles=q["styles"], before=base[q["id"]]["answer"],
                   after=q["answer"]) for q in tw["kept"]]
     return dict(ok=True, kind=tw["kind"], change=tw["change"], pairs=pairs, seconds=round(time.time() - t, 1),
-                images=_images(tw["folder"]))
+                images=_images(tw["folder"]), labels=STATE.get("labels", {}))
 
 
 def run(cmd, args_json="{}"):

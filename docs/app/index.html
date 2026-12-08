@@ -107,7 +107,26 @@ h1{font-size:clamp(38px,5.6vw,68px);font-weight:800;letter-spacing:-.02em;max-wi
 .key input:checked{background:var(--waste);border-color:var(--waste)}
 .key input:checked::after{transform:translateX(16px);background:#fff}
 .frame{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#081B21;aspect-ratio:1/1.04;display:grid;place-items:center;position:relative}
-.frame img{width:100%;height:100%;object-fit:contain;display:block}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;opacity:0;transition:opacity .45s ease,filter .9s ease}
+.frame img.shown{opacity:1}
+.frame.building img.shown{filter:blur(6px) saturate(.4) brightness(.7)}
+.frame.fresh img.shown{animation:develop 1.1s ease}
+@keyframes develop{from{filter:blur(10px) saturate(.2) brightness(.6);transform:scale(1.015)}to{filter:none;transform:none}}
+.marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.marks .mk{pointer-events:auto;cursor:pointer}
+.marks .ring{fill:rgba(241,233,214,.06);stroke:var(--silt);stroke-width:2.5;stroke-dasharray:5 5;transition:stroke .2s,fill .2s,r .25s;animation:ringin .5s ease both}
+.marks .mk:hover .ring{stroke:var(--water);fill:rgba(79,179,232,.12)}
+.marks .mk.sel .ring{stroke:var(--water);stroke-dasharray:none;stroke-width:4;fill:rgba(79,179,232,.22)}
+.marks .mk.gold .ring{stroke:var(--ok);stroke-dasharray:none;stroke-width:4;fill:rgba(123,211,137,.2)}
+.marks .mk.miss .ring{stroke:var(--bad);stroke-dasharray:none;stroke-width:4;fill:rgba(255,122,114,.2)}
+@keyframes ringin{from{opacity:0;transform:scale(1.6)}to{opacity:1;transform:none}}
+.marks .ring{transform-box:fill-box;transform-origin:center}
+.maphint{font-size:13.5px;color:var(--fog);margin-top:8px;min-height:20px}
+.qanim{animation:qin .32s ease both}
+@keyframes qin{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.reveal-up{animation:up .5s ease both}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.frame img,.marks .ring,.qanim,.reveal-up,.frame.fresh img.shown{animation:none !important;transition:none !important}}
 .placeholder{color:var(--fog);text-align:center;padding:30px;font-size:15px}
 .placeholder svg{width:120px;height:120px;margin-bottom:8px}
 .drop{animation:fall 1.6s ease-in infinite}
@@ -162,32 +181,48 @@ h1{font-size:clamp(38px,5.6vw,68px);font-weight:800;letter-spacing:-.02em;max-wi
 .barrow b{font-weight:600;text-align:right}
 .scoreboard p{color:var(--mist);font-size:14px;margin-top:12px}
 
-/* lower sections */
-.lower{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;margin-top:34px}
-@media (max-width:980px){.lower{grid-template-columns:1fr}}
-.block{border-top:2px solid var(--line2);padding-top:18px}
-.block h2{font-size:28px}
-.block > p{color:var(--mist);margin-top:8px;max-width:60ch}
-.compare{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-top:16px;background:#081B21;user-select:none}
+/* lower sections: each a full-width band, text beside its picture */
+.lower{display:grid;gap:44px;margin-top:44px}
+.band{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:34px;align-items:start;border-top:2px solid var(--line2);padding-top:24px}
+@media (max-width:980px){.band{grid-template-columns:1fr}}
+.band h2{font-size:clamp(28px,3vw,36px);letter-spacing:-.01em}
+.band .lead{color:var(--mist);margin-top:10px;max-width:52ch;font-size:16.5px}
+.compare{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#081B21;user-select:none}
 .compare img{display:block;width:100%}
-.compare .after{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+.compare .after{position:absolute;inset:0;width:100%;height:100%;clip-path:inset(0 0 0 50%)}
 .compare .handle{position:absolute;top:0;bottom:0;left:50%;width:3px;background:var(--waste);transform:translateX(-1.5px);pointer-events:none}
 .compare .handle::after{content:"";position:absolute;top:50%;left:50%;width:30px;height:30px;border-radius:50%;background:var(--waste);transform:translate(-50%,-50%);box-shadow:0 0 0 4px rgba(15,42,51,.6)}
-.compare .tag{position:absolute;bottom:10px;padding:4px 9px;border-radius:8px;background:rgba(8,27,33,.82);font-size:13px}
+.compare .tag{position:absolute;bottom:10px;padding:4px 9px;border-radius:8px;background:rgba(8,27,33,.85);font-size:13px}
 .compare .tag.l{left:10px} .compare .tag.r{right:10px;color:var(--waste)}
 .compare input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
-.change{margin-top:14px;font-size:16px}
-.change b{color:var(--waste)}
-.flips{display:grid;gap:8px;margin-top:12px}
+.compare.waiting img{filter:grayscale(.7) brightness(.45)}
+.compare .wait{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--silt);font:600 18px var(--display);padding:20px}
+.compare .wait small{display:block;font:400 14px var(--text);color:var(--mist);margin-top:6px}
+.change{margin-top:18px;font-size:16px}
+.change b{color:var(--waste);font-weight:600}
+.flips{display:grid;gap:8px;margin-top:14px}
 .flip{background:var(--deep2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14.5px}
-.flip .ans{display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap}
-.flip .was{color:var(--mist);text-decoration:line-through;text-decoration-color:var(--bad)}
-.flip .now{color:var(--silt);font-weight:600}
-.checks{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:2px}
-.checks li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid rgba(46,87,100,.6);font-size:14.5px}
-.checks .ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--deep);margin-top:1px}
-.ic.pass{background:var(--ok)} .ic.fail{background:var(--bad)} .ic.offline{background:var(--warn)}
-.checks small{display:block;color:var(--fog);font-size:12.5px}
+.flip .ans{display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap;font-size:16px}
+.flip .was{color:var(--mist);text-decoration:line-through;text-decoration-color:var(--bad);text-decoration-thickness:2px}
+.flip .now{color:var(--silt);font-weight:700}
+.tally{display:flex;gap:26px;margin-top:20px;flex-wrap:wrap}
+.tally div{font-size:14px;color:var(--mist)}
+.tally b{display:block;font:800 44px/1 var(--display);color:var(--silt);margin-bottom:4px}
+.tally .o b{color:var(--warn)}
+.trust{display:grid;gap:18px}
+.general{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
+@media (max-width:620px){.general{grid-template-columns:1fr}}
+.general li{display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:14.5px;line-height:1.4}
+.ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--deep);margin-top:1px}
+.ic.pass{background:var(--ok)} .ic.fail{background:var(--bad)} .ic.offline{background:var(--warn)} .ic.na{background:var(--deep3);color:var(--fog)}
+.general small{display:block;color:var(--fog);font-size:12.5px;margin-top:2px}
+.matrix{width:100%;border-collapse:collapse;font-size:14.5px}
+.matrix caption{text-align:left;color:var(--mist);font-size:14px;padding-bottom:8px}
+.matrix th,.matrix td{padding:9px 8px;border-bottom:1px solid rgba(46,87,100,.7);text-align:left;font-weight:400}
+.matrix thead th{color:var(--mist);font-size:13.5px;font-weight:600}
+.matrix td{width:84px}
+.matrix td .ic{margin:0 auto}
+.matrix thead th:not(:first-child){text-align:center}
 .dropped{color:var(--mist);font-size:14px;margin-top:12px}
 .dl{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .err{margin-top:16px;padding:14px;border-radius:12px;background:rgba(255,122,114,.1);border:1px solid var(--bad);white-space:pre-wrap;font-size:13px}
@@ -242,8 +277,10 @@ footer .wrap{display:flex;gap:10px 30px;flex-wrap:wrap;justify-content:space-bet
           <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M10 100 C30 60 45 75 60 50 S90 30 110 70" stroke="#3D6B78" stroke-width="3" fill="none"/><path d="M10 110 C35 80 50 90 65 68 S95 55 110 85" stroke="#2E5764" stroke-width="3" fill="none"/><g class="drop"><path d="M60 14c-4 6-7 9.5-7 13a7 7 0 0 0 14 0c0-3.5-3-7-7-13z" fill="#4FB3E8"/></g></svg>
           <p>Your landscape appears here.</p>
         </div>
-        <img id="img" class="hidden" alt="">
+        <img id="imgA" alt=""><img id="imgB" alt="" aria-hidden="true">
+        <svg class="marks" id="marks" aria-hidden="true"></svg>
       </div>
+      <p class="maphint" id="maphint"></p>
       <div class="facts" id="facts"></div>
     </div>
 
@@ -270,28 +307,40 @@ footer .wrap{display:flex;gap:10px 30px;flex-wrap:wrap;justify-content:space-bet
   </section>
 
   <section class="lower hidden" id="lower">
-    <div class="block">
-      <h2>Now change one thing</h2>
-      <p>Every landscape can get a twin: the same world with one small change that has to flip the answer. A model that answers from habit gives the same reply twice. The best model we tested got both halves right in only 6 of 19 pairs.</p>
-      <div class="dl"><button class="btn solid" type="button" id="twinbtn">Make the twin</button><span id="twinstatus" style="color:var(--mist);align-self:center" aria-live="polite"></span></div>
-      <div id="twinout" class="hidden">
-        <p class="change">What changed: <b id="twinchange"></b></p>
-        <div class="compare" id="compare">
-          <img id="cmpbefore" alt="">
-          <img id="cmpafter" class="after" alt="">
-          <div class="handle" id="handle"></div>
-          <span class="tag l">Original</span><span class="tag r">Twin</span>
-          <input type="range" min="0" max="100" value="50" id="slider" aria-label="Drag to compare the original and the twin">
+    <div class="band">
+      <div>
+        <h2>Now change one thing</h2>
+        <p class="lead">Same landscape, one small change, and the right answer has to flip. A model answering from habit gives the same reply twice. The best model we tested got both halves right in only 6 of 19 pairs.</p>
+        <div class="dl"><button class="btn solid" type="button" id="twinbtn">Make the twin</button></div>
+        <p id="twinstatus" style="color:var(--mist);margin-top:10px" aria-live="polite"></p>
+        <div id="twinout" class="hidden reveal-up">
+          <p class="change">What changed: <b id="twinchange"></b></p>
+          <div class="flips" id="flips"></div>
         </div>
-        <div class="flips" id="flips"></div>
+      </div>
+      <div class="compare waiting" id="compare">
+        <img id="cmpbefore" alt="">
+        <img id="cmpafter" class="after hidden" alt="">
+        <div class="handle hidden" id="handle"></div>
+        <span class="tag l">Original</span><span class="tag r hidden" id="twintag">Twin</span>
+        <div class="wait" id="cmpwait"><div>The twin appears here<small>Then drag across the image to compare</small></div></div>
+        <input type="range" min="0" max="100" value="50" id="slider" class="hidden" aria-label="Drag to compare the original and the twin">
       </div>
     </div>
-    <div class="block">
-      <h2>Why you can trust this answer</h2>
-      <p>The same checks that built the published dataset ran on this landscape. A question that fails one is dropped, never edited.</p>
-      <ul class="checks" id="checks"></ul>
-      <p class="dropped" id="dropped"></p>
-      <div class="dl"><button class="btn" type="button" id="dl">Download answer key (JSON)</button><button class="btn" type="button" id="dlimg">Download this image</button></div>
+    <div class="band">
+      <div>
+        <h2>Why you can trust the answers</h2>
+        <p class="lead">The checks that built the published dataset ran on this landscape too. A question that fails one is dropped, never edited.</p>
+        <div class="tally"><div><b id="npass">0</b>checks passed</div><div><b id="ndrop">0</b>questions dropped</div><div class="o"><b>1</b>runs offline</div></div>
+        <p class="dropped" id="dropped"></p>
+        <div class="dl"><button class="btn" type="button" id="dl">Download answer key (JSON)</button><button class="btn" type="button" id="dlimg">Download this image</button></div>
+      </div>
+      <div class="trust">
+        <ul class="general" id="general"></ul>
+        <table class="matrix"><caption>Checked in each image's own pixels</caption>
+          <thead><tr><th scope="col">Check</th><th scope="col">Satellite</th><th scope="col">Map</th><th scope="col">Thermal</th></tr></thead>
+          <tbody id="matrix"></tbody></table>
+      </div>
     </div>
   </section>
 </div>
@@ -347,17 +396,18 @@ call("boot").then(() => {
 
 async function generate() {
   if (busy) return; busy = true; $("#go").disabled = true; $("#go").textContent = "Building…";
-  $("#err").classList.add("hidden"); river(-1);
+  $("#err").classList.add("hidden"); river(-1); $("#frame").classList.add("building"); $("#maphint").textContent = "";
   const seed = Math.max(1, Math.min(999999, parseInt($("#seed").value || "1", 10))); $("#seed").value = seed;
   const t = performance.now();
   const r = await call("generate", { level, seed });
   busy = false; $("#go").disabled = false; $("#go").textContent = "Build another landscape";
+  $("#frame").classList.remove("building");
   if (r.error) return fail(r);
   river(4);
   const retried = r.attempts - 1;
   $("#stage").innerHTML = `<b>Landscape ${r.seed}</b> built and checked${retried ? `; ${retried} earlier ${retried > 1 ? "attempts" : "attempt"} failed a check and ${retried > 1 ? "were" : "was"} thrown away` : ""}.`;
   $("#timing").textContent = `${((performance.now() - t) / 1000).toFixed(1)} s in your browser`;
-  data = r; answers = {}; scored = null; cur = 0; reveal = false; $("#keytoggle").checked = false;
+  data = r; answers = {}; scored = null; cur = 0; animQ = true; reveal = false; $("#keytoggle").checked = false;
   show(); rnd();
 }
 function fail(r) { $("#err").classList.remove("hidden"); $("#err").textContent = "The build stopped: " + r.error + (r.trace ? "\n\n" + r.trace : "") + "\n\nTry another seed or reload the page."; $("#stage").textContent = "Build stopped."; }
@@ -367,7 +417,8 @@ const SKILL = { trace_downstream: "Follow the wastewater", order_along_flow: "Wh
 const skillName = (s) => SKILL[s] || s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 
 function show() {
-  $("#placeholder").classList.add("hidden"); $("#img").classList.remove("hidden"); $("#keytoggle").disabled = false;
+  $("#placeholder").classList.add("hidden"); $("#keytoggle").disabled = false;
+  const fr = $("#frame"); fr.classList.remove("fresh"); void fr.offsetWidth; fr.classList.add("fresh");
   const used = new Set(data.questions.flatMap((q) => q.styles));
   const styles = ["satellite", "map", "thermal"].filter((s) => data.images[s]);
   style = data.questions[0]?.styles[0] || styles[0];
@@ -376,13 +427,48 @@ function show() {
   $("#facts").innerHTML = `<span>Difficulty <b>${data.level} of 5</b></span><span><b>${data.questions.length}</b> questions passed every check</span><span>${data.drain}</span>`;
   drawImg(); drawChips(); drawQ(); drawChecks();
   $("#qnav").classList.remove("hidden"); $("#scoreboard").classList.add("hidden");
-  $("#lower").classList.remove("hidden"); $("#twinout").classList.add("hidden"); $("#twinstatus").textContent = ""; $("#twinbtn").disabled = false;
+  $("#lower").classList.remove("hidden"); resetTwin();
 }
 $("#keytoggle").onchange = (e) => { reveal = e.target.checked; drawImg(); };
+let front = "imgA";
+function setImage(src, alt) {
+  const cur = $("#" + front), back = $("#" + (front === "imgA" ? "imgB" : "imgA"));
+  if (cur.getAttribute("src") === src && cur.classList.contains("shown")) return;
+  back.onload = () => { back.classList.add("shown"); cur.classList.remove("shown"); back.removeAttribute("aria-hidden"); cur.setAttribute("aria-hidden", "true"); front = back.id; };
+  back.alt = alt; back.src = src;
+}
 function drawImg() {
   document.querySelectorAll("#styles button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.s === style));
-  $("#img").src = data.images[style + (reveal ? "_reveal" : "")];
-  $("#img").alt = `${STYLE_NAME[style]} view of landscape ${data.seed}${reveal ? ", with the true wastewater path and answers drawn on" : ""}`;
+  const sz = data.labels?.[style]?.size; if (sz) $("#frame").style.aspectRatio = `${sz[0]} / ${sz[1]}`;
+  setImage(data.images[style + (reveal ? "_reveal" : "")], `${STYLE_NAME[style]} view of landscape ${data.seed}${reveal ? ", with the true wastewater path and answers drawn on" : ""}`);
+  drawMarks();
+}
+// rings on the map around the current question's choices; click a ring to pick it
+function drawMarks() {
+  const svg = $("#marks"); svg.innerHTML = "";
+  const q = data?.questions[cur]; const L = data?.labels?.[style];
+  const hint = $("#maphint");
+  if (!q || !L || !q.options || q.scoring === "number" || q.scoring === "compass") {
+    hint.textContent = !q ? "" : q.scoring === "compass" ? "Follow the stream on the map, then pick a direction." : q.scoring === "number" ? "Use the scale bar or the colour bar on the image." : "";
+    return;
+  }
+  svg.setAttribute("viewBox", `0 0 ${L.size[0]} ${L.size[1]}`);
+  const v = scored?.[q.id]; const picked = q.scoring === "set" ? (answers[q.id] || []) : (answers[q.id] != null ? [answers[q.id]] : []);
+  const gold = v ? (Array.isArray(v.gold) ? v.gold : [v.gold]) : [];
+  let n = 0;
+  for (const [name, [x0, y0, x1, y1]] of L.boxes) {
+    if (!q.options.includes(name)) continue;
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.classList.add("mk");
+    if (picked.includes(name)) g.classList.add("sel");
+    if (v && gold.includes(name)) g.classList.add("gold"); else if (v && picked.includes(name)) g.classList.add("miss");
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("cx", (x0 + x1) / 2); c.setAttribute("cy", (y0 + y1) / 2); c.setAttribute("r", Math.max(x1 - x0, y1 - y0) / 2 + 9);
+    c.classList.add("ring"); c.style.animationDelay = (n++ * 45) + "ms";
+    const tl = document.createElementNS("http://www.w3.org/2000/svg", "title"); tl.textContent = name; g.append(c, tl);
+    g.addEventListener("click", () => { if (!scored) pickOption(q, name); });
+    svg.append(g);
+  }
+  hint.textContent = n ? (scored ? "Green rings are the right answers; red rings are picks that were wrong." : "The choices are circled on the map. Click a circle or a button to pick it.") : "";
 }
 
 const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
@@ -393,14 +479,14 @@ function drawChips() {
     const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = i + 1; b.setAttribute("role", "tab");
     b.setAttribute("aria-label", `Question ${i + 1}: ${skillName(q.skill)}`);
     if (scored) b.classList.add(scored[q.id].correct ? "right" : "wrong"); else if (has(q)) b.classList.add("answered");
-    b.setAttribute("aria-current", i === cur); b.onclick = () => { cur = i; drawChips(); drawQ(); };
+    b.setAttribute("aria-current", i === cur); b.onclick = () => { cur = i; animQ = true; drawChips(); drawQ(); };
     $("#chips").append(b);
   });
 }
 function drawQ() {
   const q = data.questions[cur];
   if (!q.styles.includes(style)) { style = q.styles[0]; drawImg(); }
-  const body = $("#qbody"); body.innerHTML = "";
+  const body = $("#qbody"); body.innerHTML = ""; body.classList.remove("qanim"); void body.offsetWidth; if (animQ) body.classList.add("qanim"); animQ = false;
   body.insertAdjacentHTML("beforeend", `<p class="skill">${skillName(q.skill)}</p><p class="qtext"></p><p class="where">Look at the ${q.styles.map((s) => STYLE_NAME[s].toLowerCase()).join(" or ")}${q.scoring === "set" ? ". Pick every one that applies." : "."}</p><div class="opts" id="opts"></div>`);
   body.querySelector(".qtext").textContent = q.question;
   const opts = body.querySelector("#opts"); const v = scored?.[q.id];
@@ -410,11 +496,7 @@ function drawQ() {
     opts.append(i); opts.insertAdjacentHTML("beforeend", `<span class="numunit" style="align-self:center">${q.id === "Q10" ? "metres" : "°C"}</span>`);
   } else {
     const list = q.scoring === "compass" ? COMPASS : (q.options || []); const multi = q.scoring === "set";
-    const pick = (o) => {
-      if (multi) { const s = new Set(Array.isArray(answers[q.id]) ? answers[q.id] : []); s.has(o) ? s.delete(o) : s.add(o); answers[q.id] = [...s]; }
-      else answers[q.id] = o;
-      drawQ(); drawChips();
-    };
+    const pick = (o) => pickOption(q, o);
     for (const o of list) {
       const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = o;
       const sel = multi ? (answers[q.id] || []).includes(o) : answers[q.id] === o;
@@ -432,6 +514,13 @@ function drawQ() {
   body.querySelector(".ask pre").textContent = prompt;
   body.querySelector(".ask .btn").onclick = (e) => { navigator.clipboard.writeText(prompt); e.target.textContent = "Copied. Attach the image from “Download this image”."; };
   $("#prev").disabled = cur === 0; $("#next").disabled = cur === data.questions.length - 1;
+  drawMarks();
+}
+let animQ = true;
+function pickOption(q, o) {
+  if (q.scoring === "set") { const st = new Set(Array.isArray(answers[q.id]) ? answers[q.id] : []); st.has(o) ? st.delete(o) : st.add(o); answers[q.id] = [...st]; }
+  else answers[q.id] = o;
+  drawQ(); drawChips();
 }
 const fmt = (x) => Array.isArray(x) ? (x.length ? x.join(", ") : "none of them") : String(x);
 const TAG = { missed_some: "you missed some", extra_labels: "you added some that are not affected", wrong_direction: "wrong direction", underestimate: "too low", overestimate: "too high", wrong_choice: "wrong choice" };
@@ -443,8 +532,8 @@ function verdict(q, v) {
   const part = q.scoring === "set" && v.credit > 0 && !v.correct ? ` Partly right: ${Math.round(v.credit * 100)}% credit.` : "";
   return `<div class="verdict bad"><b>Not quite${extra}.</b> The answer is ${fmt(v.gold)}.${part}</div>`;
 }
-$("#prev").onclick = () => { if (cur > 0) { cur--; drawChips(); drawQ(); } };
-$("#next").onclick = () => { if (cur < data.questions.length - 1) { cur++; drawChips(); drawQ(); } };
+$("#prev").onclick = () => { if (cur > 0) { cur--; animQ = true; drawChips(); drawQ(); } };
+$("#next").onclick = () => { if (cur < data.questions.length - 1) { cur++; animQ = true; drawChips(); drawQ(); } };
 
 $("#check").onclick = async () => {
   if (!data || busy) return;
@@ -456,7 +545,7 @@ $("#check").onclick = async () => {
   scored = r;
   const ok = data.questions.filter((q) => r[q.id].correct).length, n = data.questions.length, pct = Math.round(100 * ok / n);
   $("#scoretitle").textContent = `You got ${ok} of ${n} right`;
-  $("#scoreboard").classList.remove("hidden");
+  $("#scoreboard").classList.remove("hidden"); $("#scoreboard").classList.remove("reveal-up"); void $("#scoreboard").offsetWidth; $("#scoreboard").classList.add("reveal-up");
   $("#youpct").textContent = pct + "%"; requestAnimationFrame(() => { $("#youbar").style.width = pct + "%"; });
   reveal = true; $("#keytoggle").checked = true; drawImg(); drawChips(); drawQ();
 };
@@ -473,8 +562,20 @@ $("#twinbtn").onclick = async () => {
   $("#cmpbefore").src = data.images[st]; $("#cmpbefore").alt = `Original landscape, ${STYLE_NAME[st].toLowerCase()}`;
   $("#cmpafter").src = r.images[st]; $("#cmpafter").alt = `Twin landscape: ${r.change}`;
   $("#flips").innerHTML = r.pairs.map((p) => `<div class="flip">${esc(p.question)}<div class="ans"><span class="was">${fmt(p.before)}</span><span aria-hidden="true">becomes</span><span class="now">${fmt(p.after)}</span></div></div>`).join("");
-  $("#twinout").classList.remove("hidden"); setSlider(50);
+  $("#compare").classList.remove("waiting"); for (const id of ["cmpafter", "handle", "twintag", "slider"]) $("#" + id).classList.remove("hidden"); $("#cmpwait").classList.add("hidden");
+  $("#twinout").classList.remove("hidden");
+  // one sweep across so the change is obvious, then the slider is the user's
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setSlider(50); return; }
+  let t0 = null;
+  const sweep = (ts) => { t0 ??= ts; const k = Math.min(1, (ts - t0) / 1400); setSlider(95 - 45 * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(sweep); };
+  setSlider(95); requestAnimationFrame(sweep);
 };
+function resetTwin() {
+  $("#twinout").classList.add("hidden"); $("#twinstatus").textContent = ""; $("#twinbtn").disabled = false;
+  $("#compare").classList.add("waiting"); for (const id of ["cmpafter", "handle", "twintag", "slider"]) $("#" + id).classList.add("hidden"); $("#cmpwait").classList.remove("hidden");
+  const st = data.questions[0]?.styles[0] || "satellite"; $("#cmpbefore").src = data.images[st]; $("#cmpbefore").alt = "";
+}
+
 function setSlider(v) { $("#cmpafter").style.clipPath = `inset(0 0 0 ${v}%)`; $("#handle").style.left = v + "%"; }
 $("#slider").oninput = (e) => setSlider(e.target.value);
 
@@ -493,17 +594,23 @@ function checkName(n) {
   return n;
 }
 function drawChecks() {
-  $("#checks").innerHTML = "";
+  const gen = $("#general"); gen.innerHTML = ""; const per = {};
+  let pass = 0;
   for (const c of data.checks) {
+    if (c.status === "pass") pass++;
+    const m = c.name.match(/^(V9|V10b|V10)_.*_(satellite|map|thermal)$/);
+    if (m) { (per[m[1]] ??= {})[m[2]] = c.status; continue; }
     const li = document.createElement("li"); const sym = c.status === "pass" ? "✓" : c.status === "fail" ? "✕" : "i";
     li.innerHTML = `<span class="ic ${c.status}" aria-label="${c.status === "offline" ? "runs offline" : c.status}">${sym}</span><div></div>`;
-    const d = li.querySelector("div"); d.textContent = checkName(c.name);
-    const s = document.createElement("small");
-    s.textContent = c.status === "offline" ? "Runs in the full pipeline (it needs a library browsers cannot load). Every published task passed it." : c.status === "fail" ? "Failed here, so the questions that depend on it were dropped from this view." : c.name;
-    d.append(s); $("#checks").append(li);
+    li.querySelector("div").textContent = checkName(c.name);
+    if (c.status === "offline") { const sm = document.createElement("small"); sm.textContent = "Runs in the full pipeline; browsers can't load its library. All 5,761 published tasks passed it."; li.querySelector("div").append(sm); }
+    gen.append(li);
   }
+  const ROWS = { V9: "The water's path is visible", V10: "Every label is inside and readable", V10b: "No label hides under the legend" };
+  $("#matrix").innerHTML = Object.entries(ROWS).map(([k, name]) => `<tr><th scope="row">${name}</th>${["satellite", "map", "thermal"].map((st) => { const v = per[k]?.[st]; return `<td>${v ? `<span class="ic ${v}" aria-label="${v}">${v === "pass" ? "✓" : "✕"}</span>` : `<span class="ic na" aria-label="not checked in this style">–</span>`}</td>`; }).join("")}</tr>`).join("");
   const dr = Object.entries(data.dropped);
-  $("#dropped").textContent = dr.length ? `Dropped from this landscape: ${dr.map(([k, v]) => `${k} (${v})`).join("; ")}.` : "No question had to be dropped from this landscape.";
+  $("#npass").textContent = pass; $("#ndrop").textContent = dr.length;
+  $("#dropped").textContent = dr.length ? `Dropped: ${dr.map(([k, v]) => `${k}, ${v}`).join("; ")}.` : "Nothing had to be dropped from this landscape.";
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 function download(name, href) { const a = document.createElement("a"); a.href = href; a.download = name; a.click(); }
