@@ -4,13 +4,32 @@
   const ROOT = document.currentScript.src.replace(/_site\/site\.js.*$/, "");
   const YT = "2kxL3UleHCs";
   const here = location.href.split("#")[0].split("?")[0];
+  const EMBED = new URLSearchParams(location.search).has("embed") && window.parent !== window;
+
+  // ---- inside the home page: no header of its own, report height, film opens in the parent ----
+  if (EMBED) {
+    document.documentElement.classList.add("tm-embed");
+    // the body's own height (the document's would never let the frame shrink); checked on every
+    // resize and twice a second as a backstop, posting only when it changes
+    let last = 0;
+    const send = () => { const h = Math.ceil(document.body.scrollHeight); if (h && h !== last) { last = h; parent.postMessage({ tmHeight: h }, location.origin); } };
+    new ResizeObserver(send).observe(document.body); addEventListener("load", send); send(); setInterval(send, 500);
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest("[data-film], a[href*='film.html'], a[href*='youtu.be/']");
+      if (a) { e.preventDefault(); parent.postMessage({ tmFilm: 1 }, location.origin); return; }
+      const nav = e.target.closest("a[href]");
+      if (nav && !nav.target && !nav.hasAttribute("download") && !nav.getAttribute("href").startsWith("#")) { e.preventDefault(); parent.location.href = nav.href; }
+    });
+    return;
+  }
 
   // ---- header ----
   const links = [
     ["Home", "", "home"],
-    ["Build a task", "app/", "app"],
+    ["Build a task", "#build", "build"],
     ["How it works", "#walkthrough", "walk"],
     ["Results", "#results", "results"],
+    ["Explore the dataset", "explore/", "explore"],
     ["Beyond answers", "beyond.html", "beyond"],
     ["Leaderboard", "leaderboard/", "leaderboard"],
     ["Human test", "human/", "human"],
@@ -61,6 +80,13 @@
     e.preventDefault(); open();
   });
   if (location.hash === "#film") open();
+  // the task builder embedded in the home page: size it to its content, open the film here
+  addEventListener("message", (e) => {
+    if (e.origin !== location.origin) return;
+    const f = document.querySelector(".tm-frame");
+    if (e.data?.tmHeight && f) f.style.height = e.data.tmHeight + "px";
+    if (e.data?.tmFilm) open();
+  });
 
   // ---- home walkthrough stepper ----
   const walk = document.getElementById("walkthrough");

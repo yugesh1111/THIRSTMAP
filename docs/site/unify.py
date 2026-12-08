@@ -70,7 +70,13 @@ def walkthrough():
 </div></section>'''
 
 
-HERO_CTAS = ('<div class="ctas"><a class="btn primary" href="app/">Build a brand-new task</a>'
+BUILD = ('<section class="tm-build" id="build"><div class="wrap"><h2>Build a brand-new task, right here</h2>'
+         '<p class="intro">This is ThirstMap\'s own Python code, running live in your browser. It raises a landscape nobody has seen, '
+         'follows every drop of water, draws it three ways and checks every question. Then it\'s your turn.</p>'
+         '<iframe class="tm-frame" src="app/?embed=1" title="ThirstMap task builder, running in your browser"></iframe>'
+         '<p class="tm-small">Prefer it on its own page? <a href="app/">Open the task builder full screen</a>.</p></div></section>')
+
+HERO_CTAS = ('<div class="ctas"><a class="btn primary" href="#build">Build a brand-new task</a>'
              '<button class="btn film" type="button" data-film>▶ Watch the film</button>'
              '<a class="btn" href="#try">Try it yourself</a><a class="btn" href="leaderboard/">Score your model</a></div>')
 
@@ -97,7 +103,7 @@ def main(site):
             a = t.index('<div class="ctas">'); b = t.index("</div>", a) + len("</div>")
             t = t[:a] + HERO_CTAS + t[b:]          # the hero's buttons: build a task first, the film as a pop-up
             hero_end = t.index("</header>", t.index('<header class="hero"')) + len("</header>")
-            t = t[:hero_end] + walkthrough() + t[hero_end:]
+            t = t[:hero_end] + BUILD + walkthrough() + t[hero_end:]
         page.write_text(t, encoding="utf-8")
         print("themed", page.relative_to(site))
 
