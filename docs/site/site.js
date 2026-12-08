@@ -43,7 +43,7 @@
   let lastFocus = null;
   const open = () => {
     lastFocus = document.activeElement;
-    modal.querySelector(".tm-player").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${YT}?autoplay=1&rel=0&modestbranding=1" title="ThirstMap film" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    modal.querySelector(".tm-player").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${YT}?autoplay=1&rel=0&modestbranding=1&cc_load_policy=0&iv_load_policy=3" title="ThirstMap film" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     modal.classList.add("open"); document.documentElement.style.overflow = "hidden";
     modal.querySelector("[data-close]").focus();
   };

@@ -66,7 +66,7 @@ header.oldhead,nav.top,.wrap > .nav,main > nav:first-child,body > .wrap > .links
 }
 
 /* film pop-up */
-.tm-modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(5,18,23,.82);padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}
+.tm-modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(6,20,26,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}
 .tm-modal.open{opacity:1;pointer-events:auto}
 .tm-modal .tm-box{width:min(1100px,100%);transform:translateY(14px) scale(.98);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .tm-modal.open .tm-box{transform:none}
