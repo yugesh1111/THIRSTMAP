@@ -6,14 +6,14 @@
 <title>Build a new task · ThirstMap</title>
 <meta name="description" content="ThirstMap's own code, running in your browser: it builds a landscape nobody has seen, follows every drop of water, and asks you where the wastewater goes.">
 <meta name="theme-color" content="#0F2A33">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C11 11 7 15.5 7 20a9 9 0 0 0 18 0c0-4.5-4-9-9-17z' fill='%234FB3E8'/%3E%3Cpath d='M11 21c2-1.5 4 1.5 6 0s3-1 4-.5' stroke='%23F07A3A' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C11 11 7 15.5 7 20a9 9 0 0 0 18 0c0-4.5-4-9-9-17z' fill='%237FD1C7'/%3E%3Cpath d='M11 21c2-1.5 4 1.5 6 0s3-1 4-.5' stroke='%23E3B45F' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
 <style>
 :root{
   --deep:#0F2A33; --deep2:#143640; --deep3:#1B4450; --line:#2E5764; --line2:#3D6B78;
   --silt:#F1E9D6; --mist:#A9C2C3; --fog:#7F9DA1;
-  --water:#4FB3E8; --water-d:#2B8FC7; --waste:#F07A3A;
+  --water:#7FD1C7; --water-d:#4FAFA3; --waste:#E3B45F;
   --ok:#7BD389; --bad:#FF7A72; --warn:#E8C547;
   --display:"Archivo",ui-sans-serif,system-ui,sans-serif;   /* wide cut: map lettering */
   --ui:"Archivo",ui-sans-serif,system-ui,sans-serif;
@@ -24,7 +24,7 @@
 html{background:var(--deep)}
 body{margin:0;color:var(--silt);font:17px/1.6 var(--text);font-variant-numeric:tabular-nums;
   background:
-    radial-gradient(1200px 500px at 85% -10%, rgba(79,179,232,.13), transparent 60%),
+    radial-gradient(1200px 500px at 85% -10%, rgba(127,209,199,.13), transparent 60%),
     var(--deep);
   min-height:100vh}
 
@@ -61,7 +61,7 @@ h1{font-size:clamp(36px,5.2vw,64px);font-weight:850;font-stretch:125%;letter-spa
 .relief svg{width:100%;height:24px;max-width:58px}
 .relief path{stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .relief button:hover{border-color:var(--line2);color:var(--silt)}
-.relief button[aria-pressed="true"]{background:rgba(79,179,232,.14);border-color:var(--water);color:var(--water)}
+.relief button[aria-pressed="true"]{background:rgba(127,209,199,.14);border-color:var(--water);color:var(--water)}
 .relief-scale{display:flex;justify-content:space-between;font-size:12.5px;color:var(--fog);margin-top:5px}
 .row{display:flex;gap:10px;align-items:end;margin-top:14px}
 .seed{display:grid;gap:5px;font-size:13px;color:var(--mist)}
@@ -70,7 +70,7 @@ h1{font-size:clamp(36px,5.2vw,64px);font-weight:850;font-stretch:125%;letter-spa
 .seed button{background:var(--deep);border:1px solid var(--line);border-radius:0 10px 10px 0;color:var(--mist);padding:0 11px;cursor:pointer}
 .seed button:hover{color:var(--silt)}
 .go{flex:1;border:0;border-radius:12px;padding:13px 16px;font:750 16px var(--ui);font-stretch:110%;cursor:pointer;color:#06222C;background:var(--water);transition:transform .08s ease,background .2s}
-.go:hover{background:#7CC8F0}
+.go:hover{background:#A6E2DA}
 .go:active{transform:scale(.98)}
 .go:disabled{background:var(--deep3);color:var(--fog);cursor:progress}
 .hint{font-size:13px;color:var(--fog);margin-top:10px}
@@ -114,8 +114,8 @@ h1{font-size:clamp(36px,5.2vw,64px);font-weight:850;font-stretch:125%;letter-spa
 .marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .marks .mk{pointer-events:auto;cursor:pointer}
 .marks .ring{fill:rgba(241,233,214,.06);stroke:var(--silt);stroke-width:2.5;stroke-dasharray:5 5;transition:stroke .2s,fill .2s,r .25s;animation:ringin .5s ease both}
-.marks .mk:hover .ring{stroke:var(--water);fill:rgba(79,179,232,.12)}
-.marks .mk.sel .ring{stroke:var(--water);stroke-dasharray:none;stroke-width:4;fill:rgba(79,179,232,.22)}
+.marks .mk:hover .ring{stroke:var(--water);fill:rgba(127,209,199,.12)}
+.marks .mk.sel .ring{stroke:var(--water);stroke-dasharray:none;stroke-width:4;fill:rgba(127,209,199,.22)}
 .marks .mk.gold .ring{stroke:var(--ok);stroke-dasharray:none;stroke-width:4;fill:rgba(123,211,137,.2)}
 .marks .mk.miss .ring{stroke:var(--bad);stroke-dasharray:none;stroke-width:4;fill:rgba(255,122,114,.2)}
 @keyframes ringin{from{opacity:0;transform:scale(1.6)}to{opacity:1;transform:none}}
@@ -186,8 +186,8 @@ h1{font-size:clamp(36px,5.2vw,64px);font-weight:850;font-stretch:125%;letter-spa
 .btn{background:transparent;border:1px solid var(--line2);color:var(--silt);border-radius:11px;padding:10px 15px;font:600 14.5px var(--ui);cursor:pointer}
 .btn:hover{border-color:var(--water);color:var(--water)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.btn.solid{background:var(--waste);border-color:var(--waste);color:#2A0F02}
-.btn.solid:hover{background:#FF9560;color:#2A0F02}
+.btn.solid{background:var(--water);border-color:var(--water);color:#06222C}
+.btn.solid:hover{background:#A6E2DA;color:#06222C}
 .qnav .spacer{flex:1}
 .ask{margin-top:16px;font-size:14px;color:var(--mist)}
 .ask summary{cursor:pointer;color:var(--water)}

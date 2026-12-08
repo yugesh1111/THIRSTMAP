@@ -19,7 +19,7 @@
   const hdr = document.createElement("header");
   hdr.className = "tm-header";
   hdr.innerHTML = `<div class="in">
-    <a class="tm-brand" href="${ROOT}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C11 11 7 15.5 7 20a9 9 0 0 0 18 0c0-4.5-4-9-9-17z" fill="#4FB3E8"/><path d="M11 21c2-1.5 4 1.5 6 0s3-1 4-.5" stroke="#F07A3A" stroke-width="2" fill="none" stroke-linecap="round"/></svg>ThirstMap</a>
+    <a class="tm-brand" href="${ROOT}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C11 11 7 15.5 7 20a9 9 0 0 0 18 0c0-4.5-4-9-9-17z" fill="#7FD1C7"/><path d="M11 21c2-1.5 4 1.5 6 0s3-1 4-.5" stroke="#E3B45F" stroke-width="2" fill="none" stroke-linecap="round"/></svg>ThirstMap</a>
     <button class="tm-menu" type="button" aria-expanded="false" aria-controls="tm-nav">Menu</button>
     <nav class="tm-nav" id="tm-nav" aria-label="ThirstMap">
       ${links.map(([label, href, key]) => {
