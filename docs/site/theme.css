@@ -59,13 +59,12 @@ header.oldhead,nav.top,.wrap > .nav,main > nav:first-child,body > .wrap > .links
 .tm-nav .film:hover{background:#FFFFFF;color:#0F2A33}
 .tm-nav .gh{padding:8px}
 .tm-menu{display:none;margin-left:auto;background:none;border:1px solid #3D6B78;color:#F1E9D6;border-radius:9px;padding:7px 11px;font:600 14px "Archivo",sans-serif;cursor:pointer}
-@media (max-width:1060px){
-  .tm-menu{display:inline-block}
-  .tm-nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;background:#0F2A33;border-bottom:1px solid #2E5764;padding:8px 14px 14px;margin:0}
-  .tm-nav.open{display:flex}
-  .tm-nav .film{margin:6px 0 0;text-align:center}
+/* the menu is always a bar across the top; on narrow screens it moves to its own row and scrolls sideways */
+@media (max-width:1180px){
+  .tm-header .in{flex-wrap:wrap;row-gap:4px;padding-bottom:6px}
+  .tm-nav{order:3;flex-basis:100%;margin:0 -6px;padding-bottom:2px;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+  .tm-nav .film{margin-left:auto}
 }
-
 /* film pop-up */
 .tm-modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(6,20,26,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}
 .tm-modal.open{opacity:1;pointer-events:auto}
@@ -133,3 +132,26 @@ html.tm-embed .hero > div:first-child,html.tm-embed .ledger-band,html.tm-embed f
 html.tm-embed .viewer{position:static !important}
 html.tm-embed .wrap{padding-inline:0 !important;max-width:none !important}
 html.tm-embed .lower{margin-top:28px}
+
+/* a visible way home from every page */
+.tm-crumb{max-width:1240px;margin:0 auto;padding:14px max(18px,env(safe-area-inset-left,0px)) 0;display:flex;align-items:center;gap:10px;font:600 14px "Archivo",sans-serif;color:#7F9DA1}
+.tm-crumb a.home{display:inline-flex;align-items:center;gap:6px;color:#F1E9D6 !important;text-decoration:none;border:1px solid #3D6B78;border-radius:999px;padding:6px 14px 6px 10px;transition:border-color .15s,color .15s,background .15s}
+.tm-crumb a.home:hover{border-color:#7FD1C7;color:#7FD1C7 !important;background:rgba(127,209,199,.08)}
+.tm-crumb a.home svg{width:16px;height:16px}
+.tm-crumb .here{color:#A9C2C3}
+section[id],[id="walkthrough"],[id="build"]{scroll-margin-top:72px}
+/* the hero's numbers are links into the evidence */
+.facts a.fact{display:inline-flex;gap:6px;align-items:baseline;color:inherit !important;text-decoration:none;border-bottom:1px dashed rgba(127,209,199,.55);padding-bottom:1px;transition:color .15s,border-color .15s}
+.facts a.fact:hover{color:#7FD1C7 !important;border-bottom-color:#7FD1C7}
+/* home hero: the title states what was built, at a size that leaves room for the evidence */
+.hero h1{font-size:clamp(28px,2.8vw,40px) !important;line-height:1.1 !important;max-width:none}
+.hero .facts{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px !important;max-width:620px;padding:0;margin-top:26px}
+@media (max-width:560px){.hero .facts{grid-template-columns:1fr}}
+.hero .facts li{list-style:none;background:none !important;border:0 !important;padding:0 !important}
+.hero .facts a.fact{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;border:1px solid #2E5764;border-bottom:1px solid #2E5764;border-radius:14px;padding:12px 14px;background:rgba(20,54,64,.6)}
+.hero .facts a.fact:hover{border-color:#7FD1C7;background:rgba(127,209,199,.07)}
+.hero .facts a.fact b{font:850 26px/1 "Archivo",sans-serif;font-stretch:115%;color:#7FD1C7}
+.hero .facts a.fact span{font:500 13.5px/1.35 "Archivo",sans-serif;color:#C9D8D6}
+.tm-read{margin:18px 0 22px;padding:16px 20px;border-radius:14px;background:rgba(227,180,95,.09);border:1px solid rgba(227,180,95,.45);max-width:860px}
+.tm-read h2{font-size:19px !important;margin:0 0 6px !important}
+.tm-read p{margin:0;font-size:16px;line-height:1.55;color:#E6E0CF}

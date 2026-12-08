@@ -36,6 +36,7 @@ tr:last-child td{border-bottom:0}tbody tr{cursor:pointer}tbody tr:hover{backgrou
 .m{display:grid;grid-template-columns:110px 1fr;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12.5px;min-width:0}
 .m img{width:110px;height:110px;object-fit:cover;border-radius:6px}.m p{margin:0 0 4px}.tag{display:inline-block;font:600 11px var(--mono);background:var(--chip);border-radius:6px;padding:1px 6px;margin:2px 4px 0 0}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;background:var(--surface)}
+.demos{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .drop.over{border-color:var(--water);background:color-mix(in srgb,var(--water) 8%,var(--surface))}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:10px;align-items:start}
 .step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
@@ -65,7 +66,7 @@ button:focus-visible,a:focus-visible,tr:focus-visible{outline:3px solid var(--wa
 {"task_id": "…__Q1__map", "raw": "&lt;reply&gt;"}
 {"task_id": "…__Q1__map", "answer": ["V3", "V5"]}</pre></div>
 <div class="step"><h3>3 · Drop the file</h3><div class="drop" id="drop"><p><b>Drop a .jsonl file here</b></p><p><label class="btn ghost">Choose a file<input type="file" id="file" accept=".jsonl,.json,.txt" hidden></label></p>
-<p><button class="btn ghost" id="sample">Try a sample file</button></p></div><p id="msg" aria-live="polite"></p></div>
+<p><b>No model to hand? Load a demo file:</b></p><p class="demos"><button class="btn ghost" data-demo="random">A random guesser (new answers each click)</button><button class="btn ghost" data-demo="Gemini 3.5 Flash">Gemini 3.5 Flash's real replies</button><button class="btn ghost" data-demo="Qwen2.5-VL-3B">Qwen2.5-VL-3B's real replies (open model)</button><button class="btn ghost" id="sample">Gemini 3.1 Flash-Lite sample file</button></p></div><p id="msg" aria-live="polite"></p></div>
 </div>
 </div>
 <script src="score.js"></script>
@@ -160,6 +161,20 @@ function ingest(text, label) {
   drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) read(e.dataTransfer.files[0]); };
   $('#file').onchange = e => e.target.files[0] && read(e.target.files[0]);
+  // demo files: built here in the same .jsonl format a real run produces, then scored like any upload
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const guess = (t) => t.scoring === 'set' ? t.options.filter(() => Math.random() < 0.25)
+    : t.scoring === 'number' ? Math.round(t.options[0] + Math.random() * (t.options[1] - t.options[0])) : pick(t.options);
+  document.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => {
+    const who = b.dataset.demo, m = D.models.find(x => x.name === who), lines = [];
+    for (const im of D.images) {
+      const raw = {};
+      for (const id of im.tasks) { const t = T[id];
+        if (m) { try { raw[t.qid] = JSON.parse(m.replies.image[id]).answer; } catch (e) {} } else raw[t.qid] = guess(t); }
+      lines.push(JSON.stringify({ image: im.key, raw: JSON.stringify(raw) }));
+    }
+    ingest(lines.join('\n'), who === 'random' ? 'Demo: random guesser ' + Math.floor(Math.random() * 900 + 100) : 'Demo: ' + who + ' (replayed)');
+  });
   $('#sample').onclick = async () => ingest(await (await fetch('sample_replies.jsonl')).text(), 'Sample: Gemini 3.1 Flash-Lite replies');
 })();
 </script></body></html>

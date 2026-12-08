@@ -265,7 +265,7 @@ footer .wrap{display:flex;gap:10px 30px;flex-wrap:wrap;justify-content:space-bet
 
   <section class="hero">
     <div>
-      <h1>A new watershed, built while you wait.</h1>
+      <h1>Build a new test task, live in your browser</h1>
       <p class="sub">ThirstMap's own code is running in this page. It raises a 4 × 4 km landscape nobody has seen, rains on it and follows every drop past a data centre's wastewater outfall. <strong>It knows every answer before it asks.</strong> Frontier AI models got most of these wrong. Can you do better?</p>
     </div>
     <div class="console" role="group" aria-labelledby="console-h">
@@ -355,9 +355,9 @@ footer .wrap{display:flex;gap:10px 30px;flex-wrap:wrap;justify-content:space-bet
     </div>
     <div class="band">
       <div>
-        <h2>Why you can trust the answers</h2>
-        <p class="lead">The checks that built the published dataset ran on this landscape too. A question that fails one is dropped, never edited.</p>
-        <div class="tally"><div><b id="npass">0</b>checks passed</div><div><b id="ndrop">0</b>questions dropped</div><div class="o"><b>1</b>runs offline</div></div>
+        <h2>How every answer was checked</h2>
+        <p class="lead">This landscape went through the same automatic checks as the published dataset: the water's path must agree with the simulation, keep a safe margin, and be visible in each image's own pixels. A question that fails a check is dropped, never edited.</p>
+        <div class="tally"><div><b id="npass">0</b>checks passed</div><div><b id="ndrop">0</b>questions dropped</div><div class="o"><b>1</b>skipped in the browser (second hydrology library)</div></div>
         <p class="dropped" id="dropped"></p>
         <div class="dl"><button class="btn" type="button" id="dl">Download answer key (JSON)</button><button class="btn" type="button" id="dlimg">Download this image</button></div>
       </div>
@@ -379,9 +379,9 @@ footer .wrap{display:flex;gap:10px 30px;flex-wrap:wrap;justify-content:space-bet
         </div>
       </div>
       <ol class="ledger">
-        <li><b>5,330</b><span>verified tasks in the published dataset (5,761 built, 431 excluded by our own audit), across 10 reasoning skills, 3 image styles and 5 difficulty levels. <a href="https://github.com/yugesh1111/THIRSTMAP/releases/tag/dataset-v1.0">Download the dataset</a></span></li>
+        <li><b>5,779</b><span>tasks in the released dataset, on 310 generated landscapes, across 10 reasoning skills, 3 image styles and 5 difficulty levels. <a href="../explore/">Explore every scene</a></span></li>
         <li><b>1,119</b><span>of them on real terrain from four Indian data-centre cities (Copernicus elevation, ESA land cover). <a href="https://github.com/yugesh1111/THIRSTMAP/blob/main/docs/REALISM.md">Realism check</a></span></li>
-        <li><b>740</b><span>before-and-after twin pairs. The best model got both halves right in 6 of the 19 it was tested on. <a href="../">Results</a></span></li>
+        <li><b>730</b><span>before-and-after twin pairs. The best model got both halves right in 6 of the 19 it was tested on. <a href="../">Results</a></span></li>
         <li><b>7</b><span>models tested, from Gemini 3.5 Flash (77%, chance 14%) to four open models that scored at chance. <a href="https://github.com/yugesh1111/THIRSTMAP/blob/main/LEADERBOARD.md">Leaderboard</a></span></li>
         <li><b>37,516</b><span>model replies scored by two independent scorers, in Python and in the browser, which agree on every one. <a href="https://github.com/yugesh1111/THIRSTMAP/blob/main/docs/VERIFICATION.md">Verification</a></span></li>
         <li><b>431</b><span>unfair tasks found by auditing our own dataset, excluded from every score and published. <a href="https://github.com/yugesh1111/THIRSTMAP/blob/main/docs/AUDIT.md">Self-audit</a></span></li>

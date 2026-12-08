@@ -29,7 +29,7 @@
     ["Build a task", "#build", "build"],
     ["How it works", "#walkthrough", "walk"],
     ["Results", "#results", "results"],
-    ["Explore the dataset", "explore/", "explore"],
+    ["Explore data", "explore/", "explore"],
     ["Beyond answers", "beyond.html", "beyond"],
     ["Leaderboard", "leaderboard/", "leaderboard"],
     ["Human test", "human/", "human"],
@@ -39,7 +39,6 @@
   hdr.className = "tm-header";
   hdr.innerHTML = `<div class="in">
     <a class="tm-brand" href="${ROOT}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C11 11 7 15.5 7 20a9 9 0 0 0 18 0c0-4.5-4-9-9-17z" fill="#7FD1C7"/><path d="M11 21c2-1.5 4 1.5 6 0s3-1 4-.5" stroke="#E3B45F" stroke-width="2" fill="none" stroke-linecap="round"/></svg>ThirstMap</a>
-    <button class="tm-menu" type="button" aria-expanded="false" aria-controls="tm-nav">Menu</button>
     <nav class="tm-nav" id="tm-nav" aria-label="ThirstMap">
       ${links.map(([label, href, key]) => {
         const url = href.startsWith("#") ? (isHome ? href : ROOT + href) : ROOT + href;
@@ -50,9 +49,16 @@
       <button class="film" type="button" data-film>▶ Watch the film</button>
     </nav></div>`;
   document.body.prepend(hdr);
-  const menu = hdr.querySelector(".tm-menu"), nav = hdr.querySelector(".tm-nav");
-  menu.onclick = () => { const o = nav.classList.toggle("open"); menu.setAttribute("aria-expanded", o); };
-  nav.addEventListener("click", (e) => { if (e.target.closest("a")) { nav.classList.remove("open"); menu.setAttribute("aria-expanded", "false"); } });
+  // every page but home: a clear button back to the home page, and where you are
+  if (!isHome) {
+    const page = links.find(([, href]) => href && !href.startsWith("#") && here.startsWith(ROOT + href));
+    const name = page ? (page[0] === "Explore data" ? "Explore the dataset" : page[0]) : document.title.replace(/\s*[·:|-]\s*ThirstMap.*$|^ThirstMap[:\s]*/g, "") || "This page";
+    const crumb = document.createElement("nav");
+    crumb.className = "tm-crumb"; crumb.setAttribute("aria-label", "Breadcrumb");
+    crumb.innerHTML = `<a class="home" href="${ROOT}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Back to home</a><span aria-hidden="true">/</span><span class="here">${name}</span>`;
+    hdr.after(crumb);
+  }
+  hdr.querySelector('[aria-current="page"]')?.scrollIntoView({ inline: "center", block: "nearest" });
 
   // ---- film pop-up ----
   const modal = document.createElement("div");

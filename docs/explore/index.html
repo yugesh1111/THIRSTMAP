@@ -10,6 +10,27 @@
 .ex-head h1{font-size:clamp(34px,4.6vw,56px);max-width:16ch}
 .ex-head .intro{color:#A9C2C3;font-size:17.5px;max-width:64ch;margin-top:12px}
 .ex-stats{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:16px;font:500 15px "Archivo",sans-serif;color:#A9C2C3}
+.ex-sum{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-top:26px}
+@media (max-width:900px){.ex-sum{grid-template-columns:1fr}}
+.sumcard{background:#143640;border:1px solid #2E5764;border-radius:16px;padding:20px 22px}
+.sumcard h2{font-size:22px;margin-bottom:12px}
+.sumtab{width:100%;border-collapse:collapse;font:500 15px "Archivo",sans-serif}
+.sumtab th{text-align:left;font-weight:500;color:#A9C2C3;padding:9px 12px 9px 0;border-bottom:1px solid #2E5764;vertical-align:top}
+.sumtab td{color:#F1E9D6;padding:9px 0;border-bottom:1px solid #2E5764}
+.sumtab b{color:#7FD1C7;font-weight:750}
+.sumtab .tot th,.sumtab .tot td{border-bottom:0;color:#F1E9D6;font-weight:650;padding-top:12px}
+.note{color:#A9C2C3;font-size:15px;margin-top:12px}
+.note a{color:#7FD1C7}
+.perf{display:grid;gap:9px}
+.pr{display:grid;grid-template-columns:170px 1fr 44px;gap:10px;align-items:center;font:500 14px "Archivo",sans-serif;color:#F1E9D6}
+.pb{position:relative;height:12px;background:#0F2A33;border-radius:6px}
+.pb i{position:absolute;left:0;top:0;bottom:0;background:#7FD1C7;border-radius:6px}
+.pb b{position:absolute;top:-4px;bottom:-4px;width:2px;background:#E3B45F}
+.pv{text-align:right;font-weight:700}
+.gridh{font-size:26px;margin-top:40px}
+.ex-dl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:18px;color:#A9C2C3;font-size:15px}
+.ex-dl a{text-decoration:none}
+.ex-dl span{max-width:62ch}
 .ex-stats b{font:850 26px/1 "Archivo",sans-serif;font-stretch:120%;color:#F1E9D6;margin-right:6px}
 .wrapx{max-width:1320px;margin:0 auto;padding-inline:max(18px,env(safe-area-inset-left,0px))}
 .filters{position:sticky;top:57px;z-index:20;margin-top:18px;padding:12px 0;background:rgba(15,42,51,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid #2E5764;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
@@ -80,21 +101,53 @@
 .abtn:hover{border-color:#7FD1C7;color:#7FD1C7}
 .abtn.p{background:#7FD1C7;border-color:#7FD1C7;color:#06222C}
 .abtn.p:hover{background:#A6E2DA;color:#06222C}
+.xbtn{position:absolute;right:12px;top:12px;z-index:3;border:1px solid #F1E9D6;background:#F1E9D6;color:#0F2A33;border-radius:11px;padding:9px 14px;font:700 14px "Archivo",sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.xbtn:hover{background:#fff}
+.tools{padding-right:110px}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:#A9C2C3;font:500 15px "Archivo",sans-serif;pointer-events:none}
 </style>
 </head>
 <body>
 <main>
   <div class="wrapx ex-head">
-    <h1>Explore the dataset</h1>
-    <p class="intro">Every scene ThirstMap built, with its satellite, map and thermal images, every question and its answer, and its before-and-after twin. Open a scene, zoom in to the pixels a model had to read, and save any view you want.</p>
+    <h1>The synthetic dataset ThirstMap generated</h1>
+    <p class="intro">ThirstMap's code raised every landscape, simulated its water and wrote every answer, so no answer was labelled by hand. Here is every scene it built, with its satellite, map and thermal images, every question and its answer, and its before-and-after twin. Open a scene, zoom in to the pixels a model had to read, and save any view you want.</p>
     <div class="ex-stats" id="stats"></div>
+    <div class="ex-dl"><a class="abtn p" href="https://github.com/yugesh1111/THIRSTMAP/releases/tag/dataset-v1.0">Download the full dataset (2.2 GB)</a><span>Three zip files: levels 1–3, levels 4–5 and the real terrain. Every image as a lossless PNG, every answer key, and <code>tasks.jsonl</code> with all 5,779 prompts.</span></div>
   </div>
+  <div class="wrapx ex-sum">
+    <div class="sumcard">
+      <h2>What we generated</h2>
+      <table class="sumtab"><tbody>
+        <tr><th scope="row">Synthetic landscapes</th><td><b>250</b> scenes, <b>4,643</b> tasks</td></tr>
+        <tr><th scope="row">Real terrain (Navi Mumbai, Hyderabad, Pune, Chennai)</th><td><b>60</b> scenes, <b>1,136</b> tasks</td></tr>
+        <tr><th scope="row">Before-and-after twins</th><td><b>307</b> scenes with a twin, <b>730</b> answer-flipping pairs</td></tr>
+        <tr><th scope="row">Variation</th><td>3 image styles, 5 difficulty levels, 10 reasoning skills</td></tr>
+        <tr class="tot"><th scope="row">In all</th><td><b>310</b> scenes, <b>5,779</b> tasks, <b>2.2 GB</b>, built in 26 minutes</td></tr>
+      </tbody></table>
+      <p class="note">Every answer comes from the water simulation, is re-checked by an independent hydrology library and must be visible in the image's own pixels. A question that fails a check is dropped, never edited.</p>
+    </div>
+    <div class="sumcard">
+      <h2>How the models did</h2>
+      <p class="note" style="margin-top:0">The same 83 questions from this dataset, with the image. Random guessing scores 14%.</p>
+      <div class="perf">
+        <div class="pr"><span>Gemini 3.5 Flash</span><span class="pb"><i style="width:77%"></i><b style="left:14%"></b></span><span class="pv">77%</span></div>
+        <div class="pr"><span>Gemini 3.1 Flash-Lite</span><span class="pb"><i style="width:48%"></i><b style="left:14%"></b></span><span class="pv">48%</span></div>
+        <div class="pr"><span>Gemini 3.5 Flash-Lite</span><span class="pb"><i style="width:40%"></i><b style="left:14%"></b></span><span class="pv">40%</span></div>
+        <div class="pr"><span>Qwen2.5-VL-3B (open)</span><span class="pb"><i style="width:12%"></i><b style="left:14%"></b></span><span class="pv">12%</span></div>
+        <div class="pr"><span>Qwen2-VL-2B (open)</span><span class="pb"><i style="width:5%"></i><b style="left:14%"></b></span><span class="pv">5%</span></div>
+      </div>
+      <p class="note">On the twins, the best model got both halves of a pair right only <b>6 times out of 19</b>. Hide the image and Gemini 3.1 Flash-Lite drops from 48% to 15%, so the questions need the picture.</p>
+      <p class="note"><a href="../#results">Full results</a> · <a href="../leaderboard/">Leaderboard: score your own model</a></p>
+    </div>
+  </div>
+  <div class="wrapx"><h2 class="gridh">Every scene</h2></div>
   <div class="wrapx">
     <div class="filters" role="group" aria-label="Filter scenes">
       <div class="fg" id="f-level"><span>Difficulty</span></div>
       <div class="fg" id="f-terrain"><span>Terrain</span></div>
       <div class="fg"><span>Skill</span><select id="f-skill" aria-label="Skill"><option value="">Any skill</option></select></div>
+      <div class="fg"><label style="font:600 13.5px Archivo,sans-serif;color:#A9C2C3;display:flex;gap:6px;align-items:center"><input type="checkbox" id="f-twins" style="width:auto"> Only scenes with a twin</label></div>
       <div class="fg"><input id="f-search" type="search" placeholder="Seed or scene" aria-label="Search by seed or scene name"></div>
       <span class="count" id="count" aria-live="polite"></span>
     </div>
@@ -113,13 +166,15 @@
       <div class="seg" id="vtwin" role="group" aria-label="Original or twin"><button type="button" data-t="0" aria-pressed="true">Original</button><button type="button" data-t="1" aria-pressed="false">Twin</button></div>
     </div>
     <div class="zoom"><button type="button" id="zin" aria-label="Zoom in" title="Zoom in (+)">+</button><div class="lv" id="zlv">100%</div><button type="button" id="zout" aria-label="Zoom out" title="Zoom out (−)">−</button><button type="button" id="zfit" aria-label="Fit to screen" title="Fit (0)" style="font-size:13px">Fit</button></div>
+    <button type="button" class="xbtn" id="vx" aria-label="Close the image and go back to all scenes">✕ Close</button>
     <div class="hint">Scroll or pinch to zoom · drag to move · T flips to the twin at the same spot</div>
   </div>
   <aside class="side">
+    <button class="abtn" type="button" id="vclose" title="Esc" style="align-self:flex-start">‹ Back to all scenes</button>
     <div class="top"><h2 id="vtitle"></h2>
       <button class="tbtn" type="button" id="vprev" aria-label="Previous scene" title="Previous scene (←)">‹</button>
       <button class="tbtn" type="button" id="vnext" aria-label="Next scene" title="Next scene (→)">›</button>
-      <button class="tbtn" type="button" id="vclose" aria-label="Close" title="Close (Esc)">✕</button></div>
+      </div>
     <div class="facts" id="vfacts"></div>
     <div class="change" id="vchange" hidden></div>
     <div class="cap">
@@ -139,14 +194,17 @@ const TERRAIN = { synthetic: "Synthetic", navi_mumbai: "Navi Mumbai", hyderabad:
 const SKILL = { trace_downstream: "Follow the wastewater", order_along_flow: "Which village first", nature_based_filtering: "Place the wetland", read_elevation: "Read the heights", read_flow_direction: "Which way the stream runs", siting_downstream_impact: "Choose a safe site", trace_upstream_catchment: "What drains to the intake", read_colour_scale_threshold: "Read the heat", read_colour_scale_value: "Read the temperature", measure_along_flow: "How far the water travels" };
 const fmt = (x) => Array.isArray(x) ? (x.length ? x.join(", ") : "none") : String(x);
 let DATA = [], shown = [], page = 0, PER = 60;
-const F = { level: "", terrain: "", skill: "", q: "" };
+const F = { level: "", terrain: "", skill: "", q: "", twins: false };
 
 fetch("data/index.json").then((r) => r.json()).then((d) => {
   DATA = d.scenes;
   const nt = DATA.reduce((a, s) => a + s.tasks, 0), tw = DATA.filter((s) => s.twin).length;
-  $("#stats").innerHTML = `<span><b>${DATA.length}</b>scenes</span><span><b>${tw}</b>with a twin</span><span><b>${nt.toLocaleString("en-US")}</b>question-image tasks</span><span><b>${d.images.toLocaleString("en-US")}</b>images, full resolution</span>`;
+  $("#stats").innerHTML = `<span><b>${DATA.length}</b>scenes</span><span><b>${tw}</b>with a twin</span><span><b>${nt.toLocaleString("en-US")}</b>question-image tasks</span><span><b>${d.images.toLocaleString("en-US")}</b>images, full resolution</span><span><b>2.2 GB</b>full dataset, 4,665 files</span>`;
   chips("#f-level", "level", [["", "All"], ...[1, 2, 3, 4, 5].map((l) => [String(l), String(l)])]);
-  chips("#f-terrain", "terrain", [["", "All"], ...Object.entries(TERRAIN)]);
+  const hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.get("terrain")) F.terrain = hp.get("terrain"); if (hp.get("twins")) F.twins = true;
+  chips("#f-terrain", "terrain", [["", "All"], ["real", "Real cities"], ...Object.entries(TERRAIN)]);
+  $("#f-twins").checked = F.twins; $("#f-twins").onchange = (e) => { F.twins = e.target.checked; apply(); };
   for (const [k, v] of Object.entries(SKILL)) $("#f-skill").insertAdjacentHTML("beforeend", `<option value="${k}">${v}</option>`);
   $("#f-skill").onchange = (e) => { F.skill = e.target.value; apply(); };
   $("#f-search").oninput = (e) => { F.q = e.target.value.trim().toLowerCase(); apply(); };
@@ -160,7 +218,7 @@ function chips(sel, key, opts) {
   }
 }
 function apply() {
-  shown = DATA.filter((s) => (!F.level || String(s.level) === F.level) && (!F.terrain || s.terrain === F.terrain)
+  shown = DATA.filter((s) => (!F.level || String(s.level) === F.level) && (!F.terrain || s.terrain === F.terrain || (F.terrain === "real" && s.terrain !== "synthetic")) && (!F.twins || s.twin)
     && (!F.skill || s.q.some((q) => q.skill === F.skill)) && (!F.q || s.id.toLowerCase().includes(F.q) || String(s.seed).includes(F.q)));
   page = 0; $("#grid").innerHTML = ""; more();
 }
@@ -187,11 +245,13 @@ function openScene(i, keepView) {
   cur = i; const s = DATA[i];
   if (!keepView) { twin = false; key = false; }
   if (!stylesOf(s).includes(style)) style = stylesOf(s)[0];
-  $("#viewer").classList.add("open"); document.documentElement.style.overflow = "hidden";
+  const opening = !$("#viewer").classList.contains("open");
+  $("#viewer").classList.add("open"); if (opening) setTimeout(() => $("#vx").focus(), 50); document.documentElement.style.overflow = "hidden";
   $("#vtitle").textContent = s.title;
   $("#vfacts").innerHTML = `<span>Difficulty ${s.level} of 5</span><span>${TERRAIN[s.terrain] || s.terrain}</span><span>Seed ${s.seed}</span><span>${s.q.length} questions</span>${s.twin ? `<span class="tw">Twin: ${s.twin.kind}</span>` : ""}${s.credit ? `<span>${s.credit}</span>` : ""}`;
   $("#vtwin").style.display = s.twin ? "" : "none";
-  history.replaceState(null, "", "#s=" + s.id);
+  const was = $("#viewer").classList.contains("open") || history.state?.tmScene;
+  history[was ? "replaceState" : "pushState"]({ tmScene: 1 }, "", "#s=" + s.id);
   drawTools(); load(true); drawQs();
 }
 function drawTools() {
@@ -199,7 +259,7 @@ function drawTools() {
   $("#vstyles").innerHTML = ["satellite", "map", "thermal"].map((k) => `<button type="button" data-s="${k}" aria-pressed="${k === style}" ${st.includes(k) ? "" : "disabled title='Not drawn for this scene'"}>${STYLE[k]}</button>`).join("");
   $("#vkey").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.k === "1") === key));
   $("#vtwin").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.t === "1") === twin));
-  $("#vchange").hidden = !(twin && s.twin); if (s.twin) $("#vchange").innerHTML = `<b>What the twin changes:</b> ${s.twin.change}`;
+  $("#vchange").hidden = !s.twin; if (s.twin) $("#vchange").innerHTML = `<b>Why a twin?</b> The twin is this same landscape with one change: ${s.twin.change}. That change moves the right answer, so a model that really reads the image gets both right, and a model that guesses from habit gives the same answer twice. ${twin ? "You are looking at the twin; answers that changed show the old one crossed out." : "Press <b>Twin</b> (or T) to flip to it at the same spot."}`;
 }
 $("#vstyles").onclick = (e) => { const b = e.target.closest("button[data-s]"); if (!b || b.disabled) return; style = b.dataset.s; drawTools(); load(false); };
 $("#vkey").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; key = b.dataset.k === "1"; drawTools(); load(false); };
@@ -263,7 +323,10 @@ function drawQs() {
   $("#vqs").querySelectorAll(".qq.hid code").forEach((c) => c.addEventListener("click", () => c.closest(".qq").classList.remove("hid")));
 }
 $("#hideans").onchange = drawQs;
-function close() { $("#viewer").classList.remove("open"); document.documentElement.style.overflow = ""; history.replaceState(null, "", location.pathname); }
+function shut() { $("#viewer").classList.remove("open"); document.documentElement.style.overflow = ""; }
+function close() { if (history.state?.tmScene) history.back(); else { shut(); history.replaceState(null, "", location.pathname); } }
+addEventListener("popstate", () => { if (!history.state?.tmScene) shut(); });
+$("#vx").onclick = close;
 $("#vclose").onclick = close;
 $("#vprev").onclick = () => openScene((cur - 1 + DATA.length) % DATA.length);
 $("#vnext").onclick = () => openScene((cur + 1) % DATA.length);

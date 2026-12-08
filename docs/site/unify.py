@@ -76,9 +76,21 @@ BUILD = ('<section class="tm-build" id="build"><div class="wrap"><h2>Build a bra
          '<iframe class="tm-frame" src="app/?embed=1" title="ThirstMap task builder, running in your browser"></iframe>'
          '<p class="tm-small">Prefer it on its own page? <a href="app/">Open the task builder full screen</a>.</p></div></section>')
 
-HERO_CTAS = ('<div class="ctas"><a class="btn primary" href="#build">Build a brand-new task</a>'
-             '<button class="btn film" type="button" data-film>▶ Watch the film</button>'
-             '<a class="btn" href="#try">Try it yourself</a><a class="btn" href="leaderboard/">Score your model</a></div>')
+FACTS = ('<ul class="facts">'
+         '<li><a class="fact" href="explore/"><b>5,779</b><span>test images, each answer computed by a water simulation, none labelled by hand</span></a></li>'
+         '<li><a class="fact" href="explore/#terrain=real"><b>310</b><span>landscapes: 250 generated, 60 on real terrain from 4 Indian cities</span></a></li>'
+         '<li><a class="fact" href="explore/#twins=1"><b>730</b><span>twin pairs: move one outfall, intake or heat source and the right answer flips</span></a></li>'
+         '<li><a class="fact" href="#results"><b>77%</b><span>best AI (Gemini 3.5 Flash); open models score 5–12%, guessing scores 14%</span></a></li></ul>')
+
+HERO_CTAS = ('<div class="ctas"><a class="btn primary" href="#build">Build a task now</a>'
+             '<button class="btn film" type="button" data-film>▶ Watch the 4-minute film</button></div>')
+
+
+READ = ('<div class="tm-read"><h2>How to read these scores</h2><p>ThirstMap is the <b>test</b>, not one of the AI models being tested. '
+        'We built the landscapes, the water simulation and the answer key; the scores below belong to other companies\' AI models '
+        '(Google\'s Gemini, and open models such as Qwen and SmolVLM). A low score means ThirstMap caught that model failing to follow the water, '
+        'which is exactly what a good test has to do. The best model reaches 77%, the small open models stay near random guessing (14%), '
+        'and even the best one gets both halves of a twin pair right only 6 times in 19.</p></div>')
 
 
 def main(site):
@@ -102,8 +114,22 @@ def main(site):
         if page.relative_to(site).as_posix() == "index.html":
             a = t.index('<div class="ctas">'); b = t.index("</div>", a) + len("</div>")
             t = t[:a] + HERO_CTAS + t[b:]          # the hero's buttons: build a task first, the film as a pop-up
+            a = t.index('<ul class="facts">'); b = t.index("</ul>", a) + len("</ul>")
+            t = t[:a] + FACTS + t[b:]              # each number opens the evidence behind it
+            t = t.replace("<title>ThirstMap demo</title>", "<title>ThirstMap: 5,779 generated landscape images that test whether AI can follow water</title>", 1)
+            t = t.replace("<h1>Can AI trace water through the landscape?</h1>", "<h1>We generated 5,779 landscape images to test whether AI can follow water</h1>", 1)
+            # say plainly what the crosses mean: they mark the AI models' answers, judged against ThirstMap's key
+            t = t.replace("<h3>Scoring</h3><p>Each reply is parsed and compared with the key automatically. Wrong answers are tagged with the trap they fell for. These are the real replies of the four open models to this scene and its twin:</p>",
+                          "<h3>Scoring the AI models</h3><p>ThirstMap's answer key is the reference. Each AI model's reply is compared with it automatically: "
+                          "<b>✓ means the model was right, ✗ means the model was wrong</b>, tagged with the trap it fell for. Below are the real replies of four small open AI models "
+                          "to this scene and its twin. All of them were wrong, which is what the test is built to expose; the best frontier model, Gemini 3.5 Flash, gets 77%.</p>", 1)
+            t = t.replace("<h2>Browse the tasks</h2>", "<h2>Browse the tasks</h2><p class=\"lede\">Each task shows ThirstMap's answer and what each AI model replied: "
+                          "<b>✓ the model was right</b>, <b>✗ the model was wrong</b>.</p>", 1)
+            t = t.replace('<section id="results" class="band"><div class="wrap">\n<h2>Results</h2>', '<section id="results" class="band"><div class="wrap">\n<h2>Results</h2>' + READ, 1)
             hero_end = t.index("</header>", t.index('<header class="hero"')) + len("</header>")
             t = t[:hero_end] + BUILD + walkthrough() + t[hero_end:]
+        if page.relative_to(site).as_posix() == "leaderboard/index.html":
+            t = t.replace('<p class="nav">', READ + '<p class="nav">', 1)
         page.write_text(t, encoding="utf-8")
         print("themed", page.relative_to(site))
 
