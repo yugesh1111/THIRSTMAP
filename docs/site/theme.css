@@ -40,7 +40,9 @@ img{border-radius:8px}
 figure img{border-radius:8px}
 
 /* each page's own old navigation is replaced by the shared header */
-header.oldhead,.wrap > .nav,main > nav:first-child,body > .wrap > .links,.tm-hide{display:none !important}
+header.oldhead,nav.top,.wrap > .nav,main > nav:first-child,body > .wrap > .links,.tm-hide{display:none !important}
+.ctas .btn.film{background:#F07A3A !important;border-color:#F07A3A !important;color:#2A0F02 !important;font:inherit;cursor:pointer}
+.ctas .btn.primary{background:#4FB3E8 !important;border-color:#4FB3E8 !important;color:#06222C !important}
 
 /* shared header */
 .tm-header{position:sticky;top:0;z-index:50;background:rgba(15,42,51,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #2E5764}

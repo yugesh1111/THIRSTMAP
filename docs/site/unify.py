@@ -69,9 +69,9 @@ def walkthrough():
 </div></section>'''
 
 
-HERO_CTA = ('<div class="tm-cta"><a class="tm-btn primary" href="app/">Build a brand-new task</a>'
-            '<button class="tm-btn waste" type="button" data-film>▶ Watch the film</button>'
-            '<a class="tm-btn" href="leaderboard/">Score your own model</a></div>')
+HERO_CTAS = ('<div class="ctas"><a class="btn primary" href="app/">Build a brand-new task</a>'
+             '<button class="btn film" type="button" data-film>▶ Watch the film</button>'
+             '<a class="btn" href="#try">Try it yourself</a><a class="btn" href="leaderboard/">Score your model</a></div>')
 
 
 def main(site):
@@ -91,8 +91,8 @@ def main(site):
         t = t.replace("</head>", f'{FONTS}<link rel="stylesheet" href="{up}_site/theme.css">'
                                  f'<script src="{up}_site/site.js" defer></script></head>', 1)
         if page.relative_to(site).as_posix() == "index.html":
-            facts_end = t.index("</ul>", t.index('<ul class="facts">')) + len("</ul>")
-            t = t[:facts_end] + HERO_CTA + t[facts_end:]
+            a = t.index('<div class="ctas">'); b = t.index("</div>", a) + len("</div>")
+            t = t[:a] + HERO_CTAS + t[b:]          # the hero's buttons: build a task first, the film as a pop-up
             hero_end = t.index("</header>", t.index('<header class="hero"')) + len("</header>")
             t = t[:hero_end] + walkthrough() + t[hero_end:]
         page.write_text(t, encoding="utf-8")
