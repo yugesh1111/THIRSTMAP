@@ -8,6 +8,7 @@ Run by .github/workflows/demo-pages.yml after the pages are copied into SITE. It
   - adds the hero buttons and the step-by-step GIF walkthrough to the home page.
 The generators (build_demo.py, build_leaderboard.py, human_eval.py, beyond_answers.py) are untouched.
 """
+import hashlib
 import html
 import shutil
 import sys
@@ -81,6 +82,8 @@ def main(site):
         shutil.copy(HERE / f, site / "_site" / f)
     shutil.copytree(ROOT / "docs/gifs/walkthrough", site / "gifs", dirs_exist_ok=True)
 
+    # version stamp from the files' content, so browsers never keep an old theme
+    ver = hashlib.sha256(b"".join((HERE / f).read_bytes() for f in ("theme.css", "site.js"))).hexdigest()[:10]
     pages = [p for p in site.rglob("*.html") if "_site" not in p.parts]
     for page in pages:
         t = page.read_text(encoding="utf-8")
@@ -88,8 +91,8 @@ def main(site):
             continue
         up = "../" * (len(page.relative_to(site).parts) - 1)
         t = t.replace("<html", '<html data-theme="dark"', 1) if 'data-theme=' not in t.split(">", 2)[1] else t
-        t = t.replace("</head>", f'{FONTS}<link rel="stylesheet" href="{up}_site/theme.css">'
-                                 f'<script src="{up}_site/site.js" defer></script></head>', 1)
+        t = t.replace("</head>", f'{FONTS}<link rel="stylesheet" href="{up}_site/theme.css?v={ver}">'
+                                 f'<script src="{up}_site/site.js?v={ver}" defer></script></head>', 1)
         if page.relative_to(site).as_posix() == "index.html":
             a = t.index('<div class="ctas">'); b = t.index("</div>", a) + len("</div>")
             t = t[:a] + HERO_CTAS + t[b:]          # the hero's buttons: build a task first, the film as a pop-up
