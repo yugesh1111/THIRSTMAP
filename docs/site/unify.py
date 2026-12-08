@@ -17,8 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900'
-         '&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">')
+         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">')
 
 # The README's step-by-step walkthrough, one GIF per step (docs/gifs/walkthrough/).
 STEPS = [
@@ -93,6 +92,16 @@ READ = ('<div class="tm-read"><h2>How to read these scores</h2><p>ThirstMap is t
         'and even the best one gets both halves of a twin pair right only 6 times in 19.</p></div>')
 
 
+LEDE = ('<p class="lede big">The data centres that run AI use about 150 billion litres of water a year in India, much of it in '
+        'water-stressed Mumbai and Chennai. AI is now being asked to check where that water goes. ThirstMap tests whether it can: '
+        'our code generates landscapes, simulates where a data centre\'s cooling water and wastewater flow, and asks AI models to trace it. '
+        'The code built the land, so it already knows every answer.</p>')
+
+HERO_FILM = ('<figure class="hero-film"><button type="button" data-film aria-label="Play the 4-minute film">'
+             '<img src="film_poster.jpg" alt="" width="1280" height="720"><span class="play">▶</span></button>'
+             '<figcaption>The 4-minute film: the problem, how ThirstMap builds and checks every task, and what the AI models got wrong.</figcaption></figure>')
+
+
 def main(site):
     site = Path(site)
     (site / "_site").mkdir(exist_ok=True)
@@ -116,8 +125,8 @@ def main(site):
             t = t[:a] + HERO_CTAS + t[b:]          # the hero's buttons: build a task first, the film as a pop-up
             a = t.index('<ul class="facts">'); b = t.index("</ul>", a) + len("</ul>")
             t = t[:a] + FACTS + t[b:]              # each number opens the evidence behind it
-            t = t.replace("<title>ThirstMap demo</title>", "<title>ThirstMap: 5,779 generated landscape images that test whether AI can follow water</title>", 1)
-            t = t.replace("<h1>Can AI trace water through the landscape?</h1>", "<h1>We generated 5,779 landscape images to test whether AI can follow water</h1>", 1)
+            t = t.replace("<title>ThirstMap demo</title>", "<title>ThirstMap: AI is drinking India's water. Can it even see where that water goes?</title>", 1)
+            t = t.replace("<h1>Can AI trace water through the landscape?</h1>", "<h1>AI is drinking India's water. Can it even see where that water goes?</h1>", 1)
             # say plainly what the crosses mean: they mark the AI models' answers, judged against ThirstMap's key
             t = t.replace("<h3>Scoring</h3><p>Each reply is parsed and compared with the key automatically. Wrong answers are tagged with the trap they fell for. These are the real replies of the four open models to this scene and its twin:</p>",
                           "<h3>Scoring the AI models</h3><p>ThirstMap's answer key is the reference. Each AI model's reply is compared with it automatically: "
@@ -126,6 +135,10 @@ def main(site):
             t = t.replace("<h2>Browse the tasks</h2>", "<h2>Browse the tasks</h2><p class=\"lede\">Each task shows ThirstMap's answer and what each AI model replied: "
                           "<b>✓ the model was right</b>, <b>✗ the model was wrong</b>.</p>", 1)
             t = t.replace('<section id="results" class="band"><div class="wrap">\n<h2>Results</h2>', '<section id="results" class="band"><div class="wrap">\n<h2>Results</h2>' + READ, 1)
+            a = t.index('<p class="lede big">'); b = t.index("</p>", a) + 4
+            t = t[:a] + LEDE + t[b:]
+            a = t.index('<figure class="hero-fig">'); b = t.index("</figure>", a) + len("</figure>")
+            t = t[:a] + HERO_FILM + t[b:]          # the film on the right; the Gemini pair stays in "Where the models sent the water"
             hero_end = t.index("</header>", t.index('<header class="hero"')) + len("</header>")
             t = t[:hero_end] + BUILD + walkthrough() + t[hero_end:]
         if page.relative_to(site).as_posix() == "leaderboard/index.html":
