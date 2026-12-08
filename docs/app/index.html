@@ -120,7 +120,8 @@ h1{font-size:clamp(38px,5.6vw,68px);font-weight:800;letter-spacing:-.02em;max-wi
 .marks .mk.gold .ring{stroke:var(--ok);stroke-dasharray:none;stroke-width:4;fill:rgba(123,211,137,.2)}
 .marks .mk.miss .ring{stroke:var(--bad);stroke-dasharray:none;stroke-width:4;fill:rgba(255,122,114,.2)}
 @keyframes ringin{from{opacity:0;transform:scale(1.6)}to{opacity:1;transform:none}}
-.marks .ring{transform-box:fill-box;transform-origin:center}
+.marks .ring,.marks .halo{transform-box:fill-box;transform-origin:center}
+.marks .halo{fill:none;stroke:rgba(8,27,33,.7);stroke-width:7;animation:ringin .5s ease both}
 .maphint{font-size:13.5px;color:var(--fog);margin-top:8px;min-height:20px}
 .qanim{animation:qin .32s ease both}
 @keyframes qin{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
@@ -322,7 +323,7 @@ footer .wrap{display:flex;gap:10px 30px;flex-wrap:wrap;justify-content:space-bet
         <img id="cmpbefore" alt="">
         <img id="cmpafter" class="after hidden" alt="">
         <div class="handle hidden" id="handle"></div>
-        <span class="tag l">Original</span><span class="tag r hidden" id="twintag">Twin</span>
+        <span class="tag l">Original, true path in red</span><span class="tag r hidden" id="twintag">Twin, true path in red</span>
         <div class="wait" id="cmpwait"><div>The twin appears here<small>Then drag across the image to compare</small></div></div>
         <input type="range" min="0" max="100" value="50" id="slider" class="hidden" aria-label="Drag to compare the original and the twin">
       </div>
@@ -463,7 +464,8 @@ function drawMarks() {
     if (v && gold.includes(name)) g.classList.add("gold"); else if (v && picked.includes(name)) g.classList.add("miss");
     const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
     c.setAttribute("cx", (x0 + x1) / 2); c.setAttribute("cy", (y0 + y1) / 2); c.setAttribute("r", Math.max(x1 - x0, y1 - y0) / 2 + 9);
-    c.classList.add("ring"); c.style.animationDelay = (n++ * 45) + "ms";
+    c.classList.add("ring"); c.style.animationDelay = (n * 45) + "ms";
+    const h = c.cloneNode(); h.setAttribute("class", "halo"); h.style.animationDelay = (n++ * 45) + "ms"; g.append(h);
     const tl = document.createElementNS("http://www.w3.org/2000/svg", "title"); tl.textContent = name; g.append(c, tl);
     g.addEventListener("click", () => { if (!scored) pickOption(q, name); });
     svg.append(g);
@@ -559,8 +561,9 @@ $("#twinbtn").onclick = async () => {
   $("#twinstatus").textContent = `Built and checked in ${r.seconds} s.`;
   $("#twinchange").textContent = r.change;
   const st = r.pairs[0].styles[0];
-  $("#cmpbefore").src = data.images[st]; $("#cmpbefore").alt = `Original landscape, ${STYLE_NAME[st].toLowerCase()}`;
-  $("#cmpafter").src = r.images[st]; $("#cmpafter").alt = `Twin landscape: ${r.change}`;
+  const rk = (imgs) => imgs[st + "_reveal"] || imgs[st];   // answer-key views: the red wastewater path shows the flip
+  $("#cmpbefore").src = rk(data.images); $("#cmpbefore").alt = `Original landscape with its true wastewater path, ${STYLE_NAME[st].toLowerCase()}`;
+  $("#cmpafter").src = rk(r.images); $("#cmpafter").alt = `Twin landscape with its true wastewater path: ${r.change}`;
   $("#flips").innerHTML = r.pairs.map((p) => `<div class="flip">${esc(p.question)}<div class="ans"><span class="was">${fmt(p.before)}</span><span aria-hidden="true">becomes</span><span class="now">${fmt(p.after)}</span></div></div>`).join("");
   $("#compare").classList.remove("waiting"); for (const id of ["cmpafter", "handle", "twintag", "slider"]) $("#" + id).classList.remove("hidden"); $("#cmpwait").classList.add("hidden");
   $("#twinout").classList.remove("hidden");
