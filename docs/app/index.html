@@ -3,357 +3,512 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ThirstMap Live: generate a new water-reasoning task</title>
-<meta name="description" content="The real ThirstMap pipeline running in your browser: build a landscape nobody has seen, simulate its water, render it, validate it, answer it and get scored.">
+<title>ThirstMap Live: build a watershed, follow the water</title>
+<meta name="description" content="ThirstMap's own code, running in your browser: it builds a landscape nobody has seen, follows every drop of water, and asks you where the wastewater goes.">
+<meta name="theme-color" content="#0F2A33">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C11 11 7 15.5 7 20a9 9 0 0 0 18 0c0-4.5-4-9-9-17z' fill='%234FB3E8'/%3E%3Cpath d='M11 21c2-1.5 4 1.5 6 0s3-1 4-.5' stroke='%23F07A3A' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap">
 <style>
 :root{
-  --bg:#f3f6f7; --surface:#fff; --ink:#0f1417; --ink2:#4b5860; --line:#d9e1e5;
-  --water:#2a78d6; --water-ink:#fff; --waste:#d95926; --ok:#0b7a0b; --bad:#c13a3a; --chip:#eaf0f3; --warn:#9a6700;
-  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
-  --text:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --deep:#0F2A33; --deep2:#143640; --deep3:#1B4450; --line:#2E5764; --line2:#3D6B78;
+  --silt:#F1E9D6; --mist:#A9C2C3; --fog:#7F9DA1;
+  --water:#4FB3E8; --water-d:#2B8FC7; --waste:#F07A3A;
+  --ok:#7BD389; --bad:#FF7A72; --warn:#E8C547;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --text:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme:dark){:root{
-  --bg:#0e1316; --surface:#161c20; --ink:#eef2f4; --ink2:#a7b3ba; --line:#2a343a;
-  --water:#3987e5; --waste:#e2703f; --ok:#34b334; --bad:#e66767; --chip:#1f272c; --warn:#d29922; color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--text)}
-.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
-h1,h2,h3{font-family:var(--display);margin:0;line-height:1.2;text-wrap:balance}
-h1{font-size:clamp(28px,4.4vw,42px);font-weight:700}
-h2{font-size:22px;font-weight:600}
-h3{font-size:16px;font-weight:600}
-p{margin:0}
+html{background:var(--deep)}
+body{margin:0;color:var(--silt);font:16px/1.55 var(--text);font-variant-numeric:tabular-nums;
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgba(79,179,232,.13), transparent 60%),
+    var(--deep);
+  min-height:100vh}
+/* faint contour lines behind the top of the page */
+body::before{content:"";position:absolute;inset:0 0 auto 0;height:620px;pointer-events:none;opacity:.22;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='620' viewBox='0 0 1400 620' fill='none' stroke='%234FB3E8' stroke-width='1'%3E%3Cpath d='M-20 520C180 470 260 380 420 400s260 120 420 60 200-210 380-200 220 70 220 70'/%3E%3Cpath d='M-20 470C170 425 250 330 410 352s270 112 430 50 195-205 370-195 230 60 230 60'/%3E%3Cpath d='M-20 420C160 380 240 280 400 304s280 104 440 40 190-200 360-190 240 50 240 50'/%3E%3Cpath d='M-20 370C150 335 230 230 390 256s290 96 450 30 185-195 350-185 250 40 250 40'/%3E%3Cpath d='M-20 320C140 290 220 180 380 208s300 88 460 20 180-190 340-180 260 30 260 30'/%3E%3Cpath d='M-20 270C130 245 210 130 370 160s310 80 470 10 175-185 330-175 270 20 270 20'/%3E%3Cpath d='M-20 220C120 200 200 80 360 112s320 72 480 0 170-180 320-170 280 10 280 10'/%3E%3C/svg%3E") top center/1400px 620px no-repeat;
+  -webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent)}
 a{color:var(--water);text-underline-offset:3px}
-code{font-family:var(--mono);font-size:.88em}
-.muted{color:var(--ink2)}
-.eyebrow{font:600 12px/1 var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--water)}
-header{padding:30px 0 10px}
-header .wrap{display:grid;gap:12px}
-.lede{color:var(--ink2);max-width:74ch;font-size:16px}
-.links{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
-.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.steps span{background:var(--chip);border-radius:999px;padding:4px 11px;font-size:13px;color:var(--ink2)}
-.steps b{color:var(--ink);font-weight:600}
-
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
-.controls{display:flex;flex-wrap:wrap;gap:16px 22px;align-items:flex-end;margin-top:18px}
-.field{display:grid;gap:6px}
-.field>label,.field>span{font-size:12px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:transparent;color:var(--ink);padding:9px 14px;font:500 14px var(--text);cursor:pointer;border-right:1px solid var(--line);min-width:42px}
-.seg button:last-child{border-right:0}
-.seg button[aria-pressed="true"]{background:var(--water);color:#fff}
-.seed{display:flex;gap:6px}
-.seed input{width:120px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:14px var(--mono)}
-.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px;border-radius:10px;font:500 14px var(--text);cursor:pointer;transition:transform .08s ease, background .15s}
-.btn:hover{background:var(--chip)}
-.btn:active{transform:scale(.97)}
-.btn.primary{background:var(--water);border-color:var(--water);color:#fff;font-weight:600;padding:11px 20px;font-size:15px}
-.btn.primary:hover{filter:brightness(1.07);background:var(--water)}
-.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
-.status{display:flex;gap:12px;align-items:center;margin-top:16px;min-height:28px;font-size:14px}
-.spinner{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--chip);border-top-color:var(--water);animation:spin .8s linear infinite;flex:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s}}
-.log{font:12.5px/1.6 var(--mono);color:var(--ink2);margin-top:8px;max-height:130px;overflow:auto}
-.log div::before{content:"› ";color:var(--water)}
-
-main{padding:10px 0 60px}
-.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
-@media (max-width:900px){.grid{grid-template-columns:1fr}}
-.imgcard{position:sticky;top:12px}
-@media (max-width:900px){.imgcard{position:static}}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.tabs button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 13px;font:500 13px var(--text);cursor:pointer}
-.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tabs .spacer{flex:1}
-.imgbox{border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#000}
-.imgbox img{display:block;width:100%;height:auto}
-.meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2);margin-top:10px}
-.meta b{color:var(--ink);font-weight:600}
-
-.q{border-top:1px solid var(--line);padding:14px 0}
-.q:first-of-type{border-top:0;padding-top:4px}
-.qhead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
-.qid{font:600 12px var(--mono);background:var(--chip);border-radius:6px;padding:2px 6px}
-.skill{font-size:12px;color:var(--ink2)}
-.where{font-size:12px;color:var(--ink2);margin-left:auto}
-.qtext{font-size:15px;margin-bottom:9px}
-.opts{display:flex;flex-wrap:wrap;gap:6px}
-.opt{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 11px;font:500 13.5px var(--mono);cursor:pointer;min-width:44px}
-.opt[aria-pressed="true"]{background:var(--water);border-color:var(--water);color:#fff}
-.opt.none{font-family:var(--text);font-size:13px}
-.num{width:140px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:14px var(--mono)}
-.verdict{margin-top:9px;font-size:13.5px;display:none;padding:8px 10px;border-radius:8px}
-.verdict.show{display:block}
-.verdict.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ink)}
-.verdict.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--ink)}
-.verdict b.ok{color:var(--ok)} .verdict b.bad{color:var(--bad)}
-.verdict code{background:var(--chip);padding:1px 5px;border-radius:5px}
-.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
-.score{font:600 15px var(--display)}
-.ask{margin-top:8px;font-size:13px}
-.ask summary{cursor:pointer;color:var(--water)}
-.ask pre{white-space:pre-wrap;font:12px/1.5 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
-
-section.more{margin-top:18px}
-.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:12px}
-.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;background:var(--bg);border-radius:8px;padding:8px 10px;border:1px solid var(--line)}
-.check .dot{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
-.dot.pass{background:var(--ok)} .dot.fail{background:var(--bad)} .dot.offline{background:var(--warn)}
-.check code{font-size:12px;word-break:break-word}
-.check small{display:block;color:var(--ink2);margin-top:2px;word-break:break-word}
-.twin{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-@media (max-width:700px){.twin{grid-template-columns:1fr}}
-.twin figure{margin:0}
-.twin figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
-.flip{display:grid;gap:6px;margin-top:12px;font-size:14px}
-.flip div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-.empty{color:var(--ink2);text-align:center;padding:50px 10px}
-.empty h2{color:var(--ink);margin-bottom:8px}
-.error{color:var(--bad);white-space:pre-wrap;font:12px var(--mono)}
+a:hover{color:var(--silt)}
+:focus-visible{outline:2px solid var(--water);outline-offset:2px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.08;text-wrap:balance;font-weight:700}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(18px,env(safe-area-inset-left,0px));position:relative}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .hidden{display:none !important}
-footer{color:var(--ink2);font-size:13px;padding:24px 0 40px;border-top:1px solid var(--line)}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:18px;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;color:var(--silt);text-decoration:none;font:700 19px var(--display)}
+.brand svg{width:30px;height:30px}
+.brand small{font:500 13px var(--text);color:var(--mist);margin-left:2px}
+.nav{margin-left:auto;display:flex;gap:4px 18px;flex-wrap:wrap;font-size:14.5px}
+.nav a{color:var(--mist);text-decoration:none}
+.nav a:hover{color:var(--silt)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,430px);gap:28px 48px;align-items:end;padding:26px 0 24px}
+@media (max-width:960px){.hero{grid-template-columns:1fr}}
+h1{font-size:clamp(38px,5.6vw,68px);font-weight:800;letter-spacing:-.02em;max-width:13ch}
+.sub{color:var(--mist);font-size:18px;max-width:56ch;margin-top:16px;line-height:1.55}
+.sub strong{color:var(--silt);font-weight:600}
+
+.console{background:linear-gradient(180deg,var(--deep2),#12313A);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.console h2{font-size:15px;font-family:var(--text);font-weight:600;color:var(--mist);margin-bottom:10px}
+.relief{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.relief button{background:transparent;border:1px solid var(--line);border-radius:10px;color:var(--mist);padding:8px 4px 6px;cursor:pointer;display:grid;justify-items:center;gap:2px;font:600 13px var(--text)}
+.relief svg{width:100%;height:24px;max-width:58px}
+.relief path{stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.relief button:hover{border-color:var(--line2);color:var(--silt)}
+.relief button[aria-pressed="true"]{background:rgba(79,179,232,.14);border-color:var(--water);color:var(--water)}
+.relief-scale{display:flex;justify-content:space-between;font-size:12.5px;color:var(--fog);margin-top:5px}
+.row{display:flex;gap:10px;align-items:end;margin-top:14px}
+.seed{display:grid;gap:5px;font-size:13px;color:var(--mist)}
+.seed div{display:flex}
+.seed input{width:96px;background:var(--deep);border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px;color:var(--silt);padding:10px;font:500 15px var(--text)}
+.seed button{background:var(--deep);border:1px solid var(--line);border-radius:0 10px 10px 0;color:var(--mist);padding:0 11px;cursor:pointer}
+.seed button:hover{color:var(--silt)}
+.go{flex:1;border:0;border-radius:12px;padding:13px 16px;font:700 16px var(--display);letter-spacing:.01em;cursor:pointer;color:#06222C;background:var(--water);transition:transform .08s ease,background .2s}
+.go:hover{background:#7CC8F0}
+.go:active{transform:scale(.98)}
+.go:disabled{background:var(--deep3);color:var(--fog);cursor:progress}
+.hint{font-size:13px;color:var(--fog);margin-top:10px}
+
+/* river progress: the five real pipeline stages, in order */
+.river{margin:6px 0 22px;padding:16px 18px 12px;border-radius:16px;background:rgba(20,54,64,.55);border:1px solid var(--line)}
+.river svg{width:100%;height:46px;display:block;overflow:visible}
+.river .bed{stroke:var(--line2);stroke-width:5;fill:none;stroke-linecap:round}
+.river .flow{stroke:var(--water);stroke-width:5;fill:none;stroke-linecap:round;transition:stroke-dashoffset .7s ease}
+.river .node{fill:var(--deep);stroke:var(--line2);stroke-width:2.5;transition:fill .3s,stroke .3s}
+.river .node.on{fill:var(--water);stroke:var(--water)}
+.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;font-size:13.5px;color:var(--fog)}
+.stages span{transition:color .3s}
+.stages span.on{color:var(--silt)}
+.stages span:nth-child(n+2){text-align:center} .stages span:last-child{text-align:right}
+.rivermsg{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--mist)}
+.rivermsg b{color:var(--silt);font-weight:600}
+@media (max-width:640px){.stages{font-size:11.5px}}
+
+/* workspace */
+.work{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:980px){.work{grid-template-columns:1fr}}
+.viewer{position:sticky;top:14px}
+@media (max-width:980px){.viewer{position:static}}
+.vbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.styles{display:inline-flex;background:var(--deep2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.styles button{background:transparent;border:0;color:var(--mist);border-radius:9px;padding:7px 13px;font:600 14px var(--text);cursor:pointer}
+.styles button[aria-pressed="true"]{background:var(--silt);color:var(--deep)}
+.styles button:disabled{opacity:.4;cursor:not-allowed}
+.key{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mist);cursor:pointer;user-select:none}
+.key input{appearance:none;width:38px;height:22px;border-radius:999px;background:var(--deep3);border:1px solid var(--line2);position:relative;cursor:pointer;margin:0}
+.key input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--mist);transition:transform .2s}
+.key input:checked{background:var(--waste);border-color:var(--waste)}
+.key input:checked::after{transform:translateX(16px);background:#fff}
+.frame{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#081B21;aspect-ratio:1/1.04;display:grid;place-items:center;position:relative}
+.frame img{width:100%;height:100%;object-fit:contain;display:block}
+.placeholder{color:var(--fog);text-align:center;padding:30px;font-size:15px}
+.placeholder svg{width:120px;height:120px;margin-bottom:8px}
+.drop{animation:fall 1.6s ease-in infinite}
+@keyframes fall{0%{transform:translateY(-14px);opacity:0}25%{opacity:1}100%{transform:translateY(26px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.drop{animation:none}.river .flow{transition:none}}
+.facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;font-size:14px;color:var(--mist)}
+.facts b{color:var(--silt);font-weight:600}
+
+/* questions */
+.qpanel{background:var(--deep2);border:1px solid var(--line);border-radius:18px;padding:20px}
+.qpanel h2{font-size:26px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 16px}
+.chip{min-width:44px;height:34px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--mist);font:600 13.5px var(--text);cursor:pointer;padding:0 8px}
+.chip.answered{border-color:var(--water);color:var(--water)}
+.chip.right{background:rgba(123,211,137,.16);border-color:var(--ok);color:var(--ok)}
+.chip.wrong{background:rgba(255,122,114,.14);border-color:var(--bad);color:var(--bad)}
+.chip[aria-current="true"]{outline:2px solid var(--silt);outline-offset:1px}
+.skill{font-size:14px;color:var(--waste);font-weight:600}
+.qtext{font:600 21px/1.35 var(--display);margin:6px 0 16px;letter-spacing:-.005em}
+.where{font-size:13.5px;color:var(--fog);margin-bottom:12px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-width:56px;padding:10px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--deep);color:var(--silt);font:600 16px var(--text);cursor:pointer;transition:background .12s,border-color .12s}
+.opt:hover{border-color:var(--water)}
+.opt[aria-pressed="true"]{background:var(--water);border-color:var(--water);color:#06222C}
+.opt.none{font-weight:500;font-size:14.5px}
+.opt.gold{box-shadow:inset 0 0 0 2px var(--ok)}
+.num{width:170px;padding:11px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--deep);color:var(--silt);font:600 17px var(--text)}
+.numunit{color:var(--mist);margin-left:8px}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:15px;line-height:1.5}
+.verdict.ok{background:rgba(123,211,137,.12);border-left:4px solid var(--ok)}
+.verdict.bad{background:rgba(255,122,114,.1);border-left:4px solid var(--bad)}
+.verdict b{font-weight:600}
+.qnav{display:flex;gap:10px;align-items:center;margin-top:20px;flex-wrap:wrap}
+.btn{background:transparent;border:1px solid var(--line2);color:var(--silt);border-radius:11px;padding:10px 15px;font:600 14.5px var(--text);cursor:pointer}
+.btn:hover{border-color:var(--water);color:var(--water)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.solid{background:var(--waste);border-color:var(--waste);color:#2A0F02}
+.btn.solid:hover{background:#FF9560;color:#2A0F02}
+.qnav .spacer{flex:1}
+.ask{margin-top:16px;font-size:14px;color:var(--mist)}
+.ask summary{cursor:pointer;color:var(--water)}
+.ask pre{white-space:pre-wrap;font:13px/1.5 var(--text);background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;color:var(--silt)}
+
+/* score vs AI */
+.scoreboard{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.scoreboard h3{font-size:19px;margin-bottom:12px}
+.bars{display:grid;gap:10px}
+.barrow{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;font-size:14px}
+.barrow .track{height:12px;background:var(--deep);border-radius:999px;overflow:hidden}
+.barrow .fill{height:100%;border-radius:999px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.barrow.you .fill{background:var(--water)} .barrow.gem .fill{background:var(--silt)} .barrow.chance .fill{background:var(--fog)}
+.barrow b{font-weight:600;text-align:right}
+.scoreboard p{color:var(--mist);font-size:14px;margin-top:12px}
+
+/* lower sections */
+.lower{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;margin-top:34px}
+@media (max-width:980px){.lower{grid-template-columns:1fr}}
+.block{border-top:2px solid var(--line2);padding-top:18px}
+.block h2{font-size:28px}
+.block > p{color:var(--mist);margin-top:8px;max-width:60ch}
+.compare{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-top:16px;background:#081B21;user-select:none}
+.compare img{display:block;width:100%}
+.compare .after{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+.compare .handle{position:absolute;top:0;bottom:0;left:50%;width:3px;background:var(--waste);transform:translateX(-1.5px);pointer-events:none}
+.compare .handle::after{content:"";position:absolute;top:50%;left:50%;width:30px;height:30px;border-radius:50%;background:var(--waste);transform:translate(-50%,-50%);box-shadow:0 0 0 4px rgba(15,42,51,.6)}
+.compare .tag{position:absolute;bottom:10px;padding:4px 9px;border-radius:8px;background:rgba(8,27,33,.82);font-size:13px}
+.compare .tag.l{left:10px} .compare .tag.r{right:10px;color:var(--waste)}
+.compare input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.change{margin-top:14px;font-size:16px}
+.change b{color:var(--waste)}
+.flips{display:grid;gap:8px;margin-top:12px}
+.flip{background:var(--deep2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14.5px}
+.flip .ans{display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.flip .was{color:var(--mist);text-decoration:line-through;text-decoration-color:var(--bad)}
+.flip .now{color:var(--silt);font-weight:600}
+.checks{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:2px}
+.checks li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid rgba(46,87,100,.6);font-size:14.5px}
+.checks .ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--deep);margin-top:1px}
+.ic.pass{background:var(--ok)} .ic.fail{background:var(--bad)} .ic.offline{background:var(--warn)}
+.checks small{display:block;color:var(--fog);font-size:12.5px}
+.dropped{color:var(--mist);font-size:14px;margin-top:12px}
+.dl{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.err{margin-top:16px;padding:14px;border-radius:12px;background:rgba(255,122,114,.1);border:1px solid var(--bad);white-space:pre-wrap;font-size:13px}
+footer{margin-top:60px;padding:26px 0 40px;border-top:1px solid var(--line);color:var(--fog);font-size:14px}
+footer .wrap{display:flex;gap:10px 30px;flex-wrap:wrap;justify-content:space-between}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <p class="eyebrow">ThirstMap Live · working prototype</p>
-    <h1>Make a brand-new task. Then try to beat the AI.</h1>
-    <p class="lede">Press <b>Generate</b> and the real ThirstMap code, running right here in your browser, builds a 4 × 4 km landscape nobody has seen before. It simulates where every drop of water flows, places an AI data centre and its wastewater outfall, draws the scene three ways and checks every question. Because the code built the world, it already knows every answer. You don't, and neither did the AI models we tested.</p>
-    <div class="steps" aria-label="What happens">
-      <span><b>1</b> terrain + water simulation</span><span><b>2</b> answers from the simulation</span><span><b>3</b> satellite · map · thermal images</span><span><b>4</b> validators drop unfair questions</span><span><b>5</b> you answer, the real scorer marks you</span><span><b>6</b> one small change, the twin, flips the answer</span>
-    </div>
-    <p class="links">
-      <a href="../">Results and findings</a>
-      <a href="../leaderboard/">Leaderboard: score your own model</a>
-      <a href="../film.html">The film</a>
-      <a href="../human/">Human test</a>
-      <a href="https://github.com/yugesh1111/THIRSTMAP">Code and full dataset (5,761 tasks)</a>
-    </p>
-
-    <div class="panel controls" role="group" aria-label="Task settings">
-      <div class="field"><span id="lvl-l">Difficulty</span>
-        <div class="seg" id="level" role="group" aria-labelledby="lvl-l">
-          <button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="3" aria-pressed="true">3</button><button type="button" data-v="4" aria-pressed="false">4</button><button type="button" data-v="5" aria-pressed="false">5</button>
-        </div>
-      </div>
-      <div class="field"><label for="seed">Seed</label>
-        <div class="seed"><input id="seed" type="number" min="1" max="999999" inputmode="numeric"><button class="btn" type="button" id="dice" title="New random seed" aria-label="New random seed">🎲</button></div>
-      </div>
-      <button class="btn primary" type="button" id="go" disabled>Starting Python…</button>
-      <p class="muted" style="font-size:13px;max-width:34ch">Same seed, same landscape, every time. The first run loads Python (about 20–40 s); later tasks take a few seconds.</p>
-    </div>
-    <div class="status" id="status" aria-live="polite"><div class="spinner" id="spin"></div><span id="stage">Loading Python and the ThirstMap code…</span></div>
-    <div class="log" id="log"></div>
+<div class="wrap">
+  <div class="bar">
+    <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C11 11 7 15.5 7 20a9 9 0 0 0 18 0c0-4.5-4-9-9-17z" fill="#4FB3E8"/><path d="M11 21c2-1.5 4 1.5 6 0s3-1 4-.5" stroke="#F07A3A" stroke-width="2" fill="none" stroke-linecap="round"/></svg>ThirstMap <small>Live</small></a>
+    <nav class="nav" aria-label="ThirstMap"><a href="../">Results</a><a href="../leaderboard/">Leaderboard</a><a href="../film.html">Film</a><a href="../human/">Human test</a><a href="https://github.com/yugesh1111/THIRSTMAP">Code and dataset</a></nav>
   </div>
-</header>
 
-<main>
-  <div class="wrap">
-    <div id="empty" class="panel empty"><h2>No task yet</h2><p>Pick a difficulty and press Generate. Every seed is a different world.</p></div>
-    <div id="err" class="panel hidden"><h3>Something went wrong</h3><p class="error" id="errtext"></p></div>
-
-    <div id="result" class="hidden">
-      <div class="grid">
-        <div class="panel imgcard">
-          <div class="tabs" id="tabs"></div>
-          <div class="imgbox"><img id="img" alt="Generated scene"></div>
-          <div class="meta" id="meta"></div>
-        </div>
-        <div class="panel">
-          <h2>Your questions</h2>
-          <p class="muted" style="font-size:13px;margin:4px 0 8px">Every question here passed the validators. Answer from the image, then check.</p>
-          <div id="questions"></div>
-          <div class="actions">
-            <button class="btn primary" type="button" id="check">Check my answers</button>
-            <span class="score" id="score" aria-live="polite"></span>
-          </div>
-        </div>
-      </div>
-
-      <section class="more panel">
-        <h2>The twin: one small change, the answer must flip</h2>
-        <p class="muted" style="margin-top:4px">This catches models that answer from habit. The code changes one thing in this same landscape and keeps only the questions whose correct answer changes.</p>
-        <div class="actions"><button class="btn" type="button" id="twinbtn">Make this scene's twin</button><span id="twinstatus" class="muted" aria-live="polite"></span></div>
-        <div id="twinout" class="hidden">
-          <p style="margin-top:12px"><b>What changed:</b> <span id="twinchange"></span></p>
-          <div class="flip" id="flip"></div>
-          <div class="twin" id="twinimgs"></div>
-        </div>
-      </section>
-
-      <section class="more panel">
-        <h2>Validation report for this scene</h2>
-        <p class="muted" style="margin-top:4px">The same checks that built the published dataset. A question that fails any check is dropped, never edited, and a scene with too few questions left is regenerated.</p>
-        <div class="checks" id="checks"></div>
-        <p class="muted" style="font-size:13px;margin-top:10px" id="dropped"></p>
-        <div class="actions"><button class="btn" type="button" id="dl">Download answer_key.json</button><button class="btn" type="button" id="dlimg">Download this image</button></div>
-      </section>
+  <section class="hero">
+    <div>
+      <h1>A new watershed, built while you wait.</h1>
+      <p class="sub">ThirstMap's own code is running in this page. It raises a 4 × 4 km landscape nobody has seen, rains on it and follows every drop past a data centre's wastewater outfall. <strong>It knows every answer before it asks.</strong> Frontier AI models got most of these wrong. Can you do better?</p>
     </div>
-  </div>
-</main>
-<footer><div class="wrap">ThirstMap · Innodata AI Hackathon 2026, Track 2 · Runs the unchanged <code>thirstmap</code> package and <code>generate.py</code> from <a href="https://github.com/yugesh1111/THIRSTMAP">the repository</a> through <a href="https://pyodide.org">Pyodide</a>. Nothing is sent to a server: the landscape is built on your machine.</div></footer>
+    <div class="console" role="group" aria-labelledby="console-h">
+      <h2 id="console-h">Terrain difficulty</h2>
+      <div class="relief" id="level"></div>
+      <div class="relief-scale"><span>gentle hills</span><span>rugged, many streams</span></div>
+      <div class="row">
+        <label class="seed">Seed<div><input id="seed" type="number" min="1" max="999999" inputmode="numeric"><button type="button" id="dice" aria-label="Pick a random seed" title="Random seed"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div></label>
+        <button class="go" type="button" id="go" disabled>Starting Python…</button>
+      </div>
+      <p class="hint">Each seed is its own landscape. The first build includes starting Python in your browser.</p>
+    </div>
+  </section>
+
+  <section class="river" aria-label="Build progress">
+    <svg viewBox="0 0 1000 46" preserveAspectRatio="none" aria-hidden="true">
+      <path class="bed" id="bed" d="M8 23 C 120 6, 170 40, 258 23 S 420 6, 504 23 S 660 40, 752 23 S 900 6, 992 23"/>
+      <path class="flow" id="flow" d="M8 23 C 120 6, 170 40, 258 23 S 420 6, 504 23 S 660 40, 752 23 S 900 6, 992 23"/>
+      <circle class="node" cx="8" cy="23" r="8"/><circle class="node" cx="258" cy="23" r="8"/><circle class="node" cx="504" cy="23" r="8"/><circle class="node" cx="752" cy="23" r="8"/><circle class="node" cx="992" cy="23" r="8"/>
+    </svg>
+    <div class="stages" id="stages"><span>Terrain and rain</span><span>Answers from the water</span><span>Satellite, map, thermal</span><span>Fairness checks</span><span>Your turn</span></div>
+    <div class="rivermsg" aria-live="polite"><span id="stage">Starting Python in your browser…</span><span id="timing"></span></div>
+  </section>
+
+  <div id="err" class="err hidden" role="alert"></div>
+
+  <section class="work">
+    <div class="viewer">
+      <div class="vbar">
+        <div class="styles" id="styles" role="group" aria-label="Image style"></div>
+        <label class="key"><input type="checkbox" id="keytoggle" disabled>Answer key</label>
+      </div>
+      <div class="frame" id="frame">
+        <div class="placeholder" id="placeholder">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M10 100 C30 60 45 75 60 50 S90 30 110 70" stroke="#3D6B78" stroke-width="3" fill="none"/><path d="M10 110 C35 80 50 90 65 68 S95 55 110 85" stroke="#2E5764" stroke-width="3" fill="none"/><g class="drop"><path d="M60 14c-4 6-7 9.5-7 13a7 7 0 0 0 14 0c0-3.5-3-7-7-13z" fill="#4FB3E8"/></g></svg>
+          <p>Your landscape appears here.</p>
+        </div>
+        <img id="img" class="hidden" alt="">
+      </div>
+      <div class="facts" id="facts"></div>
+    </div>
+
+    <div class="qpanel" id="qpanel">
+      <h2>Where does the water go?</h2>
+      <div class="chips" id="chips" role="tablist" aria-label="Questions"></div>
+      <div id="qbody"><p style="color:var(--mist)">Questions appear once the landscape is built and checked.</p></div>
+      <div class="qnav hidden" id="qnav">
+        <button class="btn" type="button" id="prev">Previous</button>
+        <button class="btn" type="button" id="next">Next question</button>
+        <span class="spacer"></span>
+        <button class="btn solid" type="button" id="check">Check my answers</button>
+      </div>
+      <div class="scoreboard hidden" id="scoreboard">
+        <h3 id="scoretitle"></h3>
+        <div class="bars">
+          <div class="barrow you"><span>You, this landscape</span><div class="track"><div class="fill" id="youbar" style="width:0"></div></div><b id="youpct"></b></div>
+          <div class="barrow gem"><span>Gemini 3.5 Flash</span><div class="track"><div class="fill" style="width:77%"></div></div><b>77%</b></div>
+          <div class="barrow chance"><span>Open models</span><div class="track"><div class="fill" style="width:14%"></div></div><b>~14%</b></div>
+        </div>
+        <p>Model scores are over the 83 published evaluation questions; guessing gets about 14%. Toggle the answer key to see the true path of the wastewater.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lower hidden" id="lower">
+    <div class="block">
+      <h2>Now change one thing</h2>
+      <p>Every landscape can get a twin: the same world with one small change that has to flip the answer. A model that answers from habit gives the same reply twice. The best model we tested got both halves right in only 6 of 19 pairs.</p>
+      <div class="dl"><button class="btn solid" type="button" id="twinbtn">Make the twin</button><span id="twinstatus" style="color:var(--mist);align-self:center" aria-live="polite"></span></div>
+      <div id="twinout" class="hidden">
+        <p class="change">What changed: <b id="twinchange"></b></p>
+        <div class="compare" id="compare">
+          <img id="cmpbefore" alt="">
+          <img id="cmpafter" class="after" alt="">
+          <div class="handle" id="handle"></div>
+          <span class="tag l">Original</span><span class="tag r">Twin</span>
+          <input type="range" min="0" max="100" value="50" id="slider" aria-label="Drag to compare the original and the twin">
+        </div>
+        <div class="flips" id="flips"></div>
+      </div>
+    </div>
+    <div class="block">
+      <h2>Why you can trust this answer</h2>
+      <p>The same checks that built the published dataset ran on this landscape. A question that fails one is dropped, never edited.</p>
+      <ul class="checks" id="checks"></ul>
+      <p class="dropped" id="dropped"></p>
+      <div class="dl"><button class="btn" type="button" id="dl">Download answer key (JSON)</button><button class="btn" type="button" id="dlimg">Download this image</button></div>
+    </div>
+  </section>
+</div>
+<footer><div class="wrap"><span>ThirstMap, Innodata AI Hackathon 2026, Track 2. Runs the unchanged <a href="https://github.com/yugesh1111/THIRSTMAP/tree/main/thirstmap"><code>thirstmap</code> package</a> through <a href="https://pyodide.org">Pyodide</a>; nothing is sent to a server.</span><span><a href="https://youtu.be/2kxL3UleHCs">Watch the film</a></span></div></footer>
 
 <script>
 const $ = (s) => document.querySelector(s);
 const worker = new Worker("worker.js");
 let nextId = 1; const waiting = {};
-let busy = true, data = null, style = null, showReveal = false, twin = null, answers = {};
-const t0 = performance.now();
+let busy = true, data = null, style = null, reveal = false, answers = {}, cur = 0, scored = null, autoStarted = false;
+const tBoot = performance.now();
 
 worker.onmessage = (e) => {
   const m = JSON.parse(e.data);
   if (m.progress) return onProgress(m.progress, m.detail);
   const r = JSON.parse(m.result); waiting[m.id](r); delete waiting[m.id];
 };
-function call(cmd, args) { return new Promise((res) => { const id = nextId++; waiting[id] = res; worker.postMessage({ id, cmd, args }); }); }
+const call = (cmd, args) => new Promise((res) => { const id = nextId++; waiting[id] = res; worker.postMessage({ id, cmd, args }); });
 
-function log(t) { const d = document.createElement("div"); d.textContent = t; $("#log").append(d); $("#log").scrollTop = 1e9; }
-function setStage(t, spin = true) { $("#stage").textContent = t; $("#spin").classList.toggle("hidden", !spin); }
+// river progress
+const flow = $("#flow"); const L = flow.getTotalLength(); flow.style.strokeDasharray = L; flow.style.strokeDashoffset = L;
+function river(stage) { // 0..4
+  flow.style.strokeDashoffset = L * (1 - stage / 4);
+  document.querySelectorAll(".river .node").forEach((n, i) => n.classList.toggle("on", i <= stage && stage >= 0));
+  document.querySelectorAll("#stages span").forEach((s, i) => s.classList.toggle("on", i <= stage && stage >= 0));
+}
+const STAGE = { make: 0, answer: 1, render: 2, validate: 3 };
 function onProgress(stage, detail) {
-  if (stage === "ready") { log(`ready: ${detail} files of ThirstMap code loaded in ${((performance.now() - t0) / 1000).toFixed(0)} s`); return; }
-  if (stage === "done") return;
-  setStage(detail.charAt(0).toUpperCase() + detail.slice(1) + "…"); log(detail);
+  if (stage === "boot") { $("#stage").textContent = detail.charAt(0).toUpperCase() + detail.slice(1) + "…"; return; }
+  if (stage === "ready" || stage === "done") return;
+  if (stage in STAGE) { river(STAGE[stage]); $("#stage").textContent = detail.charAt(0).toUpperCase() + detail.slice(1) + "…"; }
 }
 
-// controls
+// difficulty as terrain profiles
+const PROFILES = ["M2 18 C12 15 20 14 30 15 S48 16 56 14", "M2 18 C10 12 18 16 28 11 S46 15 56 10", "M2 19 C8 9 16 17 24 8 S40 16 46 7 S54 12 56 10", "M2 20 C6 6 12 18 19 5 S29 17 35 4 S46 18 50 6 L56 9", "M2 21 L8 4 L13 16 L19 2 L25 18 L31 3 L37 15 L43 1 L49 17 L56 5"];
 let level = 3;
-$("#level").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; level = +b.dataset.v;
-  for (const x of $("#level").children) x.setAttribute("aria-pressed", x === b); });
+PROFILES.forEach((d, i) => {
+  const b = document.createElement("button"); b.type = "button"; b.dataset.v = i + 1;
+  b.setAttribute("aria-pressed", i + 1 === level); b.setAttribute("aria-label", `Difficulty ${i + 1} of 5`);
+  b.innerHTML = `<svg viewBox="0 0 58 24" aria-hidden="true"><path d="${d}"/></svg>${i + 1}`;
+  b.onclick = () => { level = i + 1; document.querySelectorAll("#level button").forEach((x) => x.setAttribute("aria-pressed", x === b)); };
+  $("#level").append(b);
+});
 const rnd = () => { $("#seed").value = 1 + Math.floor(Math.random() * 99999); };
 $("#dice").onclick = rnd; rnd();
 $("#go").onclick = generate;
 
-call("boot").then(() => { busy = false; $("#go").disabled = false; $("#go").textContent = "Generate a new task"; setStage("Python is ready. Press Generate.", false); });
+call("boot").then(() => {
+  busy = false; $("#go").disabled = false; $("#go").textContent = "Build a new landscape";
+  $("#timing").textContent = `Python ready in ${((performance.now() - tBoot) / 1000).toFixed(0)} s`;
+  if (!autoStarted) { autoStarted = true; generate(); }
+});
 
 async function generate() {
-  if (busy) return; busy = true; $("#go").disabled = true; $("#log").textContent = "";
-  const seed = Math.max(1, Math.min(999999, parseInt($("#seed").value || "1", 10)));
-  $("#seed").value = seed;
-  log(`level ${level}, seed ${seed}`);
+  if (busy) return; busy = true; $("#go").disabled = true; $("#go").textContent = "Building…";
+  $("#err").classList.add("hidden"); river(-1);
+  const seed = Math.max(1, Math.min(999999, parseInt($("#seed").value || "1", 10))); $("#seed").value = seed;
+  const t = performance.now();
   const r = await call("generate", { level, seed });
-  busy = false; $("#go").disabled = false; $("#go").textContent = "Generate another";
-  if (r.error) return showError(r);
-  $("#err").classList.add("hidden");
-  setStage(`Built and validated in ${r.seconds} s${r.attempts > 1 ? ` (${r.attempts - 1} earlier attempt${r.attempts > 2 ? "s" : ""} failed validation and ${r.attempts > 2 ? "were" : "was"} regenerated)` : ""}.`, false);
-  data = r; answers = {}; twin = null; showReveal = false;
-  render(); rnd();
+  busy = false; $("#go").disabled = false; $("#go").textContent = "Build another landscape";
+  if (r.error) return fail(r);
+  river(4);
+  const retried = r.attempts - 1;
+  $("#stage").innerHTML = `<b>Landscape ${r.seed}</b> built and checked${retried ? `; ${retried} earlier ${retried > 1 ? "attempts" : "attempt"} failed a check and ${retried > 1 ? "were" : "was"} thrown away` : ""}.`;
+  $("#timing").textContent = `${((performance.now() - t) / 1000).toFixed(1)} s in your browser`;
+  data = r; answers = {}; scored = null; cur = 0; reveal = false; $("#keytoggle").checked = false;
+  show(); rnd();
 }
-function showError(r) { setStage("Failed.", false); $("#err").classList.remove("hidden"); $("#errtext").textContent = r.error + "\n" + (r.trace || ""); }
+function fail(r) { $("#err").classList.remove("hidden"); $("#err").textContent = "The build stopped: " + r.error + (r.trace ? "\n\n" + r.trace : "") + "\n\nTry another seed or reload the page."; $("#stage").textContent = "Build stopped."; }
 
 const STYLE_NAME = { satellite: "Satellite", map: "Topographic map", thermal: "Thermal" };
-const SKILL = (s) => s.replace(/_/g, " ");
-function render() {
-  $("#empty").classList.add("hidden"); $("#result").classList.remove("hidden");
+const SKILL = { trace_downstream: "Follow the wastewater", order_along_flow: "Which village gets it first", nature_based_filtering: "Place the wetland", read_elevation: "Read the heights", read_flow_direction: "Which way the stream runs", siting_downstream_impact: "Choose a safe site", trace_upstream_catchment: "What drains to the intake", read_colour_scale_threshold: "Read the heat", read_colour_scale_value: "Read the temperature", measure_along_flow: "How far the water travels" };
+const skillName = (s) => SKILL[s] || s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+
+function show() {
+  $("#placeholder").classList.add("hidden"); $("#img").classList.remove("hidden"); $("#keytoggle").disabled = false;
   const used = new Set(data.questions.flatMap((q) => q.styles));
   const styles = ["satellite", "map", "thermal"].filter((s) => data.images[s]);
-  style = styles.find((s) => used.has(s)) || styles[0];
-  const tabs = $("#tabs"); tabs.textContent = "";
-  for (const s of styles) { const b = document.createElement("button"); b.type = "button"; b.textContent = STYLE_NAME[s]; b.dataset.s = s; b.onclick = () => { style = s; drawImg(); }; tabs.append(b); }
-  const sp = document.createElement("span"); sp.className = "spacer"; tabs.append(sp);
-  const rv = document.createElement("button"); rv.type = "button"; rv.id = "reveal"; rv.textContent = "Show answer key"; rv.onclick = () => { showReveal = !showReveal; drawImg(); }; tabs.append(rv);
-  $("#meta").innerHTML = `<span>Scene <b>${data.scene_id}</b></span><span>Difficulty <b>${data.level}/5</b></span><span>${data.drain}</span><span><b>${data.questions.length}</b> questions kept</span>`;
-  drawImg(); drawQuestions(); drawChecks();
-  $("#score").textContent = ""; $("#twinout").classList.add("hidden"); $("#twinstatus").textContent = ""; $("#twinbtn").disabled = false;
+  style = data.questions[0]?.styles[0] || styles[0];
+  $("#styles").innerHTML = "";
+  for (const s of styles) { const b = document.createElement("button"); b.type = "button"; b.textContent = STYLE_NAME[s]; b.dataset.s = s; b.onclick = () => { style = s; drawImg(); }; $("#styles").append(b); }
+  $("#facts").innerHTML = `<span>Difficulty <b>${data.level} of 5</b></span><span><b>${data.questions.length}</b> questions passed every check</span><span>${data.drain}</span>`;
+  drawImg(); drawChips(); drawQ(); drawChecks();
+  $("#qnav").classList.remove("hidden"); $("#scoreboard").classList.add("hidden");
+  $("#lower").classList.remove("hidden"); $("#twinout").classList.add("hidden"); $("#twinstatus").textContent = ""; $("#twinbtn").disabled = false;
 }
+$("#keytoggle").onchange = (e) => { reveal = e.target.checked; drawImg(); };
 function drawImg() {
-  for (const b of $("#tabs").querySelectorAll("button[data-s]")) b.setAttribute("aria-pressed", b.dataset.s === style);
-  $("#reveal").setAttribute("aria-pressed", showReveal); $("#reveal").textContent = showReveal ? "Hide answer key" : "Show answer key";
-  $("#img").src = data.images[style + (showReveal ? "_reveal" : "")];
-  $("#img").alt = `${STYLE_NAME[style]} image of scene ${data.scene_id}${showReveal ? ", with the answer key drawn on it" : ""}`;
+  document.querySelectorAll("#styles button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.s === style));
+  $("#img").src = data.images[style + (reveal ? "_reveal" : "")];
+  $("#img").alt = `${STYLE_NAME[style]} view of landscape ${data.seed}${reveal ? ", with the true wastewater path and answers drawn on" : ""}`;
 }
+
 const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-function drawQuestions() {
-  const box = $("#questions"); box.textContent = "";
-  for (const q of data.questions) {
-    const el = document.createElement("div"); el.className = "q"; el.id = "q-" + q.id;
-    el.innerHTML = `<div class="qhead"><span class="qid">${q.id}</span><span class="skill">${SKILL(q.skill)}</span><span class="where">in: ${q.styles.map((s) => STYLE_NAME[s]).join(", ")}</span></div><p class="qtext"></p><div class="opts"></div><div class="verdict"></div>
-      <details class="ask"><summary>Ask an AI model this exact question</summary><pre></pre><button class="btn" type="button">Copy prompt</button></details>`;
-    el.querySelector(".qtext").textContent = q.question;
-    const prompt = q.prompts[q.styles[0]];
-    el.querySelector("pre").textContent = prompt + `\n\n(Attach the ${STYLE_NAME[q.styles[0]].toLowerCase()} image. Use "Download this image" below.)`;
-    el.querySelector(".ask .btn").onclick = (ev) => { navigator.clipboard.writeText(prompt); ev.target.textContent = "Copied"; };
-    el.addEventListener("mouseenter", () => { if (!q.styles.includes(style)) { style = q.styles[0]; drawImg(); } });
-    const opts = el.querySelector(".opts");
-    if (q.scoring === "number") {
-      const i = document.createElement("input"); i.type = "number"; i.className = "num"; i.placeholder = q.id === "Q10" ? "metres" : "°C";
-      i.setAttribute("aria-label", "Your answer to " + q.id); i.oninput = () => { answers[q.id] = i.value === "" ? undefined : +i.value; };
-      opts.append(i);
-    } else {
-      const list = q.scoring === "compass" ? COMPASS : q.options || [];
-      const multi = q.scoring === "set";
-      if (multi) answers[q.id] = [];
-      for (const o of list) {
-        const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = o; b.setAttribute("aria-pressed", "false");
-        b.onclick = () => {
-          if (multi) { const s = new Set(answers[q.id]); s.has(o) ? s.delete(o) : s.add(o); answers[q.id] = [...s];
-            for (const x of opts.children) x.setAttribute("aria-pressed", x.classList.contains("none") ? answers[q.id].length === 0 && x.dataset.touched === "1" : answers[q.id].includes(x.textContent)); }
-          else { answers[q.id] = o; for (const x of opts.children) x.setAttribute("aria-pressed", x === b); }
-        };
-        opts.append(b);
-      }
-      if (multi) { const n = document.createElement("button"); n.type = "button"; n.className = "opt none"; n.textContent = "none of them"; n.setAttribute("aria-pressed", "false");
-        n.onclick = () => { answers[q.id] = []; n.dataset.touched = "1"; for (const x of opts.children) x.setAttribute("aria-pressed", x === n); }; opts.append(n); }
-    }
-    box.append(el);
-  }
+const has = (q) => q.id in answers && !(q.scoring === "number" && (answers[q.id] === "" || Number.isNaN(answers[q.id])));
+function drawChips() {
+  $("#chips").innerHTML = "";
+  data.questions.forEach((q, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = i + 1; b.setAttribute("role", "tab");
+    b.setAttribute("aria-label", `Question ${i + 1}: ${skillName(q.skill)}`);
+    if (scored) b.classList.add(scored[q.id].correct ? "right" : "wrong"); else if (has(q)) b.classList.add("answered");
+    b.setAttribute("aria-current", i === cur); b.onclick = () => { cur = i; drawChips(); drawQ(); };
+    $("#chips").append(b);
+  });
 }
-const fmt = (v) => Array.isArray(v) ? (v.length ? v.join(", ") : "none") : String(v);
-const TAG = { missed_some: "missed some", extra_labels: "added wrong ones", wrong_direction: "wrong direction", underestimate: "too low", overestimate: "too high" };
-const tagText = (t) => t.startsWith("trap:") ? `fell for the trap: ${t.slice(5).replace(/_/g, " ")}` : (TAG[t] || t.replace(/_/g, " "));
+function drawQ() {
+  const q = data.questions[cur];
+  if (!q.styles.includes(style)) { style = q.styles[0]; drawImg(); }
+  const body = $("#qbody"); body.innerHTML = "";
+  body.insertAdjacentHTML("beforeend", `<p class="skill">${skillName(q.skill)}</p><p class="qtext"></p><p class="where">Look at the ${q.styles.map((s) => STYLE_NAME[s].toLowerCase()).join(" or ")}${q.scoring === "set" ? ". Pick every one that applies." : "."}</p><div class="opts" id="opts"></div>`);
+  body.querySelector(".qtext").textContent = q.question;
+  const opts = body.querySelector("#opts"); const v = scored?.[q.id];
+  if (q.scoring === "number") {
+    const i = document.createElement("input"); i.type = "number"; i.className = "num"; i.value = answers[q.id] ?? ""; i.setAttribute("aria-label", "Your answer");
+    i.oninput = () => { answers[q.id] = i.value === "" ? "" : +i.value; drawChips(); };
+    opts.append(i); opts.insertAdjacentHTML("beforeend", `<span class="numunit" style="align-self:center">${q.id === "Q10" ? "metres" : "°C"}</span>`);
+  } else {
+    const list = q.scoring === "compass" ? COMPASS : (q.options || []); const multi = q.scoring === "set";
+    const pick = (o) => {
+      if (multi) { const s = new Set(Array.isArray(answers[q.id]) ? answers[q.id] : []); s.has(o) ? s.delete(o) : s.add(o); answers[q.id] = [...s]; }
+      else answers[q.id] = o;
+      drawQ(); drawChips();
+    };
+    for (const o of list) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = o;
+      const sel = multi ? (answers[q.id] || []).includes(o) : answers[q.id] === o;
+      b.setAttribute("aria-pressed", sel);
+      if (v && (Array.isArray(v.gold) ? v.gold.includes(o) : v.gold === o)) b.classList.add("gold");
+      b.onclick = () => pick(o); opts.append(b);
+    }
+    if (multi) { const n = document.createElement("button"); n.type = "button"; n.className = "opt none"; n.textContent = "None of them";
+      n.setAttribute("aria-pressed", Array.isArray(answers[q.id]) && answers[q.id].length === 0);
+      n.onclick = () => { answers[q.id] = []; drawQ(); drawChips(); }; opts.append(n); }
+  }
+  if (v) body.insertAdjacentHTML("beforeend", verdict(q, v));
+  body.insertAdjacentHTML("beforeend", `<details class="ask"><summary>Ask an AI model this exact question</summary><pre></pre><button class="btn" type="button">Copy the prompt</button></details>`);
+  const prompt = q.prompts[q.styles[0]];
+  body.querySelector(".ask pre").textContent = prompt;
+  body.querySelector(".ask .btn").onclick = (e) => { navigator.clipboard.writeText(prompt); e.target.textContent = "Copied. Attach the image from “Download this image”."; };
+  $("#prev").disabled = cur === 0; $("#next").disabled = cur === data.questions.length - 1;
+}
+const fmt = (x) => Array.isArray(x) ? (x.length ? x.join(", ") : "none of them") : String(x);
+const TAG = { missed_some: "you missed some", extra_labels: "you added some that are not affected", wrong_direction: "wrong direction", underestimate: "too low", overestimate: "too high", wrong_choice: "wrong choice" };
+const tagText = (t) => t.startsWith("trap:") ? `that is a trap we set: ${t.slice(5).replace(/_/g, " ")}` : (TAG[t] || t.replace(/_/g, " "));
+function verdict(q, v) {
+  if (v.correct) return `<div class="verdict ok"><b>Right.</b> The answer is ${fmt(v.gold)}.</div>`;
+  if (!v.given) return `<div class="verdict bad"><b>Not answered.</b> The answer is ${fmt(v.gold)}.</div>`;
+  const extra = v.tags.length ? ` (${v.tags.map(tagText).join("; ")})` : "";
+  const part = q.scoring === "set" && v.credit > 0 && !v.correct ? ` Partly right: ${Math.round(v.credit * 100)}% credit.` : "";
+  return `<div class="verdict bad"><b>Not quite${extra}.</b> The answer is ${fmt(v.gold)}.${part}</div>`;
+}
+$("#prev").onclick = () => { if (cur > 0) { cur--; drawChips(); drawQ(); } };
+$("#next").onclick = () => { if (cur < data.questions.length - 1) { cur++; drawChips(); drawQ(); } };
+
 $("#check").onclick = async () => {
   if (!data || busy) return;
   const given = {};
-  for (const q of data.questions) if (answers[q.id] !== undefined && !(Array.isArray(answers[q.id]) && answers[q.id].length === 0 && q.scoring === "set" && !document.querySelector(`#q-${q.id} .none[aria-pressed="true"]`))) given[q.id] = answers[q.id];
-  const unanswered = data.questions.filter((q) => !(q.id in given));
-  for (const q of unanswered) given[q.id] = q.scoring === "set" ? [] : (q.scoring === "number" ? -1 : "");
+  for (const q of data.questions) given[q.id] = has(q) ? answers[q.id] : (q.scoring === "set" ? ["—"] : q.scoring === "number" ? -99999 : "—");
   busy = true; const r = await call("score", { answers: given }); busy = false;
-  if (r.error) return showError(r);
-  let ok = 0, credit = 0;
-  for (const q of data.questions) {
-    const v = r[q.id], el = document.querySelector(`#q-${q.id} .verdict`);
-    ok += v.correct; credit += v.credit;
-    const skipped = unanswered.includes(q);
-    el.className = "verdict show " + (v.correct ? "ok" : "bad");
-    el.innerHTML = v.correct ? `<b class="ok">✓ Right.</b> Answer: <code>${fmt(v.gold)}</code>`
-      : `<b class="bad">✗ ${skipped ? "Not answered." : "Wrong."}</b> Correct answer: <code>${fmt(v.gold)}</code>${!skipped && v.tags.length ? ` · ${v.tags.map(tagText).join(", ")}` : ""}${q.scoring === "set" && !skipped && v.credit > 0 ? ` · partial credit ${Math.round(v.credit * 100)}%` : ""}`;
-  }
-  $("#score").textContent = `${ok} / ${data.questions.length} right · Gemini 3.5 Flash averaged 77% on the published set; the open models scored at chance.`;
-  showReveal = true; drawImg();
+  if (r.error) return fail(r);
+  for (const q of data.questions) r[q.id].given = has(q);
+  scored = r;
+  const ok = data.questions.filter((q) => r[q.id].correct).length, n = data.questions.length, pct = Math.round(100 * ok / n);
+  $("#scoretitle").textContent = `You got ${ok} of ${n} right`;
+  $("#scoreboard").classList.remove("hidden");
+  $("#youpct").textContent = pct + "%"; requestAnimationFrame(() => { $("#youbar").style.width = pct + "%"; });
+  reveal = true; $("#keytoggle").checked = true; drawImg(); drawChips(); drawQ();
 };
-function drawChecks() {
-  const box = $("#checks"); box.textContent = "";
-  for (const c of data.checks) {
-    const d = document.createElement("div"); d.className = "check";
-    const sym = c.status === "pass" ? "✓" : c.status === "fail" ? "✗" : "i";
-    d.innerHTML = `<span class="dot ${c.status}" aria-label="${c.status}">${sym}</span><div><code></code><small></small></div>`;
-    d.querySelector("code").textContent = c.name; d.querySelector("small").textContent = c.status === "fail" ? "failed: questions in this style that depend on it were dropped. " + c.info : c.info;
-    box.append(d);
-  }
-  const dr = Object.entries(data.dropped);
-  $("#dropped").textContent = dr.length ? "Dropped here: " + dr.map(([k, v]) => `${k} (${v})`).join(" · ") : "No question was dropped in this scene.";
-}
+
+// twin
 $("#twinbtn").onclick = async () => {
   if (!data || busy) return; busy = true; $("#twinbtn").disabled = true; $("#twinstatus").textContent = "Building the twin…";
   const r = await call("twin"); busy = false;
-  if (r.error) { $("#twinbtn").disabled = false; return showError(r); }
-  if (!r.ok) { $("#twinstatus").textContent = "No single change flips an answer in this scene while passing every check, so no twin is made (as in the dataset). Try another seed."; return; }
-  $("#twinstatus").textContent = `Built and validated in ${r.seconds} s.`;
+  if (r.error) { $("#twinbtn").disabled = false; return fail(r); }
+  if (!r.ok) { $("#twinstatus").textContent = "No single change flips an answer here while passing every check, so this landscape gets no twin. Build another one and try again."; return; }
+  $("#twinstatus").textContent = `Built and checked in ${r.seconds} s.`;
   $("#twinchange").textContent = r.change;
-  $("#flip").innerHTML = r.pairs.map((p) => `<div><span class="qid">${p.id}</span> ${escapeHtml(p.question)}<br><span class="muted">original:</span> <code>${fmt(p.before)}</code> &nbsp;→&nbsp; <span class="muted">twin:</span> <b><code>${fmt(p.after)}</code></b></div>`).join("");
   const st = r.pairs[0].styles[0];
-  $("#twinimgs").innerHTML = `<figure><img src="${data.images[st]}" alt="Original scene" style="width:100%;border-radius:8px"><figcaption>Original (${STYLE_NAME[st]})</figcaption></figure><figure><img src="${r.images[st]}" alt="Twin scene" style="width:100%;border-radius:8px"><figcaption>Twin: ${escapeHtml(r.change)}</figcaption></figure>`;
-  $("#twinout").classList.remove("hidden");
+  $("#cmpbefore").src = data.images[st]; $("#cmpbefore").alt = `Original landscape, ${STYLE_NAME[st].toLowerCase()}`;
+  $("#cmpafter").src = r.images[st]; $("#cmpafter").alt = `Twin landscape: ${r.change}`;
+  $("#flips").innerHTML = r.pairs.map((p) => `<div class="flip">${esc(p.question)}<div class="ans"><span class="was">${fmt(p.before)}</span><span aria-hidden="true">becomes</span><span class="now">${fmt(p.after)}</span></div></div>`).join("");
+  $("#twinout").classList.remove("hidden"); setSlider(50);
 };
-function escapeHtml(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function setSlider(v) { $("#cmpafter").style.clipPath = `inset(0 0 0 ${v}%)`; $("#handle").style.left = v + "%"; }
+$("#slider").oninput = (e) => setSlider(e.target.value);
+
+// checks, in plain words
+function checkName(n) {
+  const st = (n.match(/_(satellite|map|thermal)$/) || [])[1]; const sn = st ? STYLE_NAME[st].toLowerCase() : "";
+  if (n.startsWith("V1_")) return "A second hydrology library re-derives every answer";
+  if (n.startsWith("V5_")) return "Farm heights differ from the pond by at least 3 m";
+  if (n.startsWith("V7_")) return "Unaffected villages sit clearly away from the wastewater";
+  if (n.startsWith("V8_")) return "Exactly one wetland site works";
+  if (n.startsWith("V_temp")) return "Temperatures sit clearly either side of the 3 °C line";
+  if (n.startsWith("V9_")) return `The water's path is visible in the ${sn} pixels`;
+  if (n.startsWith("V10b_")) return `No label hides under the legend or scale bar (${sn})`;
+  if (n.startsWith("V10_")) return `Every label is inside the ${sn} image and readable`;
+  if (n.startsWith("V11_")) return "Questions are only asked where the evidence is drawn";
+  return n;
+}
+function drawChecks() {
+  $("#checks").innerHTML = "";
+  for (const c of data.checks) {
+    const li = document.createElement("li"); const sym = c.status === "pass" ? "✓" : c.status === "fail" ? "✕" : "i";
+    li.innerHTML = `<span class="ic ${c.status}" aria-label="${c.status === "offline" ? "runs offline" : c.status}">${sym}</span><div></div>`;
+    const d = li.querySelector("div"); d.textContent = checkName(c.name);
+    const s = document.createElement("small");
+    s.textContent = c.status === "offline" ? "Runs in the full pipeline (it needs a library browsers cannot load). Every published task passed it." : c.status === "fail" ? "Failed here, so the questions that depend on it were dropped from this view." : c.name;
+    d.append(s); $("#checks").append(li);
+  }
+  const dr = Object.entries(data.dropped);
+  $("#dropped").textContent = dr.length ? `Dropped from this landscape: ${dr.map(([k, v]) => `${k} (${v})`).join("; ")}.` : "No question had to be dropped from this landscape.";
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 function download(name, href) { const a = document.createElement("a"); a.href = href; a.download = name; a.click(); }
-$("#dl").onclick = () => data && download(`${data.scene_id}_answer_key.json`, URL.createObjectURL(new Blob([JSON.stringify(data.answer_key, null, 2)], { type: "application/json" })));
-$("#dlimg").onclick = () => data && download(`${data.scene_id}_${style}${showReveal ? "_reveal" : ""}.png`, data.images[style + (showReveal ? "_reveal" : "")]);
+$("#dl").onclick = () => data && download(`thirstmap_${data.scene_id}_answer_key.json`, URL.createObjectURL(new Blob([JSON.stringify(data.answer_key, null, 2)], { type: "application/json" })));
+$("#dlimg").onclick = () => data && download(`thirstmap_${data.scene_id}_${style}${reveal ? "_answer_key" : ""}.png`, data.images[style + (reveal ? "_reveal" : "")]);
 </script>
 </body>
 </html>
