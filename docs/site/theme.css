@@ -34,7 +34,8 @@ a:hover{color:#F1E9D6}
 :focus-visible{outline:2px solid #7FD1C7;outline-offset:2px;border-radius:6px}
 code,pre,kbd{font-family:var(--mono)}
 .eyebrow{text-transform:none !important;letter-spacing:0 !important;font:600 14px "Archivo",sans-serif !important;color:#E3B45F !important}
-button,input,select,textarea,table,th,td,.tag,.chip,.stat,nav{font-family:"Archivo",ui-sans-serif,system-ui,sans-serif}
+button,input,select,textarea,table,th,td,.tag,.chip,.stat,nav,.btn,a.btn,.ctas a,.facts,.views button,label{font-family:"Archivo",ui-sans-serif,system-ui,sans-serif !important}
+.btn,a.btn{font-weight:650}
 th{text-transform:none !important;letter-spacing:0 !important;font-size:13px !important}
 img{border-radius:8px}
 figure img{border-radius:8px}
